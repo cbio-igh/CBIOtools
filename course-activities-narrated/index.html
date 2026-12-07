@@ -1,0 +1,718 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CBIO+ Activities Narrated</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a course sampler for health workers and managers
+   IDEA a field training kit: ten cards from one CBIO+ course, each a working exercise
+   PICTURE each activity is its own working object (branching story, body map, budget bar)
+   COLOUR white ground, CBIO blue ink and headers, CBIO leaf green for correct, warm amber for try-again
+   TYPE Lexend (built for readability) display + Source Sans 3 text
+   LAYOUT blue band with title and numbered jump row; activities stack full width, two-column inside where they fit */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);--panel:light-dark(#f3f6fc,#16204a);--line:light-dark(#d5ddef,#2a3870);
+--ink:light-dark(#141b33,#e8ecf8);--muted:light-dark(#4d577a,#a9b3d6);
+--blue:light-dark(#1f3a93,#8ea8ff);--blueFill:light-dark(#1f3a93,#24399a);--blueSoft:light-dark(#e4eafb,#1c2b66);
+--green:light-dark(#22803a,#5fd07a);--greenSoft:light-dark(#e3f4e6,#143823);
+--amber:light-dark(#b45309,#f6b65a);--amberSoft:light-dark(#fdf0dc,#3a2a10);
+--red:light-dark(#c0362c,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.organ:focus{outline:none}
+.organ:focus-visible .glow{stroke:var(--amber);stroke-width:4}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--blueFill);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:28px}
+.logos{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-radius:12px;padding:8px 16px;margin-bottom:24px}
+.logos img{height:48px;width:auto;max-width:48%;object-fit:contain}
+@media(max-width:600px){.logos img{height:34px}}
+header h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+header p{max-width:62ch;margin:12px 0 22px;color:#dfe6ff;font-size:18px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:15px}
+.jump a:hover,.jump a:focus-visible{background:rgba(255,255,255,.24)}
+.jump b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#1f3a93;font:600 13px Lexend}
+main{padding-block:28px 60px}
+.act{border:1px solid var(--line);border-radius:16px;margin:0 auto 28px;max-width:1180px;overflow:hidden;scroll-margin-top:16px}
+.acthead{display:flex;gap:16px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.num{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--blueFill);color:#fff;font:700 21px Lexend}
+.acthead h2{font-size:clamp(21px,2.4vw,27px);color:var(--blue)}
+.kind{font-size:15px;color:var(--muted);margin-top:3px}
+.body{padding:22px}
+.dir{border-left:4px solid var(--green);background:var(--greenSoft);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:20px;font-size:16px}
+.dir b{color:var(--green)}
+.two{display:grid;gap:24px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+button{font:600 16px "Source Sans 3",sans-serif;cursor:pointer;border-radius:10px;min-height:44px}
+.btn{background:var(--blueFill);color:#fff;border:0;padding:10px 18px}
+.btn:hover{filter:brightness(1.12)}
+.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue);padding:9px 16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px;font-size:16px}
+.fb.ok{background:var(--greenSoft);border:1px solid var(--green)}
+.fb.no{background:var(--amberSoft);border:1px solid var(--amber)}
+.fb strong{display:block;font-family:Lexend;font-weight:600;margin-bottom:2px}
+.fb.ok strong{color:var(--green)}.fb.no strong{color:var(--amber)}
+/* 1 scenario */
+.story{background:var(--panel);border-radius:14px;padding:20px;display:grid;gap:14px}
+.who{display:flex;gap:14px;align-items:flex-start}
+.who svg{flex:none;width:64px;height:64px}
+.quote{background:var(--bg);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 16px;font-size:17px}
+.choices{display:grid;gap:10px}
+.choice{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:12px 16px;font-weight:400;line-height:1.4}
+.choice:hover{border-color:var(--blue)}
+.path{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.path span{padding:3px 10px;border-radius:999px;background:var(--blueSoft);color:var(--blue)}
+/* 2 body */
+.bodymap{background:var(--panel);border-radius:14px;display:grid;place-items:center;padding:12px}
+.bodymap svg{width:100%;max-width:300px;height:auto}
+.organ{cursor:pointer;transition:transform .15s}
+.organ:hover{filter:brightness(1.15)}
+.organ.hit .glow{stroke:var(--green);stroke-width:4}
+.organ.miss .glow{stroke:var(--amber);stroke-width:4;stroke-dasharray:5 4}
+.tally{font:600 40px Lexend;color:var(--blue)}
+.found{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.found li{padding:10px 12px;border-radius:10px;background:var(--panel);font-size:16px}
+.found li b{color:var(--green)}
+/* 3 matching */
+.pairs{display:grid;gap:12px}
+@media(min-width:700px){.pairs{grid-template-columns:1fr 1fr}}
+.colh{font:600 15px Lexend;color:var(--muted);margin-bottom:6px}
+.card{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:11px 14px;margin-bottom:8px;font-weight:400;line-height:1.35}
+.card.sel{border-color:var(--blue);background:var(--blueSoft)}
+.card.done{border-color:var(--green);background:var(--greenSoft);cursor:default}
+.card.done::before{content:attr(data-tag);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font:600 12px Lexend;margin-right:8px;vertical-align:1px}
+.card.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* 4 sequence */
+.seq{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:8px}
+.seq li{counter-increment:s;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:grab;touch-action:none;user-select:none}
+.seq li::before{content:counter(s);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--blueSoft);color:var(--blue);font:600 15px Lexend}
+.seq li .grip{margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+.seq li.right{border-color:var(--green);background:var(--greenSoft)}
+.seq li.wrong{border-color:var(--amber);background:var(--amberSoft)}
+.seq li.fail{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg));cursor:default}
+.seq li.fail::before{background:var(--red);color:#fff}
+.seq .ghostitem{opacity:.35}
+/* 5 budget */
+.sliders{display:grid;gap:16px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px}
+.sl output{font:600 16px Lexend;color:var(--blue);white-space:nowrap}
+.sl small{display:block;color:var(--muted);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--blueFill);height:30px}
+.res{background:var(--panel);border-radius:14px;padding:20px;position:sticky;top:12px}
+.big{font:700 clamp(38px,5vw,54px)/1 Lexend;color:var(--blue);font-variant-numeric:tabular-nums}
+.gap{font:600 17px Lexend;margin-top:6px}
+.barwrap{position:relative;margin:26px 0 8px;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.stack{display:flex;height:100%;border-radius:8px;overflow:hidden;transition:width .3s}
+.stack i{display:block;height:100%}
+.target{position:absolute;top:-14px;bottom:-6px;width:0;border-left:2.5px dashed var(--ink)}
+.target span{position:absolute;top:-8px;left:6px;font-size:13px;white-space:nowrap;color:var(--ink)}
+.legend{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;font-size:15px;margin-top:14px}
+.legend i{width:12px;height:12px;border-radius:3px;align-self:center}
+.legend span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.staff{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px;margin-top:16px}
+.staff div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--muted)}
+.staff b{display:block;font:600 22px Lexend;color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+/* 6 blanks */
+.blanks{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.blanks li{background:var(--panel);border-radius:12px;padding:12px 16px;font-size:17px}
+.blanks input{font:600 17px "Source Sans 3",sans-serif;width:9.5em;padding:4px 8px;margin:0 4px;border:0;border-bottom:2px solid var(--blue);background:var(--bg);color:var(--ink);border-radius:4px 4px 0 0}
+.blanks input.ok{border-color:var(--green);background:var(--greenSoft)}
+.blanks input.no{border-color:var(--amber);background:var(--amberSoft)}
+.blanks input.fail{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.blanks .tries{display:block;font-size:15px;font-weight:600;margin-top:4px}
+.blanks .why{display:block;font-size:15px;color:var(--muted);margin-top:4px}
+/* 7 flip */
+.flips{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.flip{perspective:900px;height:210px;border:0;padding:0;background:none;text-align:left;font-weight:400}
+.inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.4}
+.front{background:var(--blueFill);color:#fff}
+.front small{color:#c9d4ff;font-size:14px}
+.front .q{font:500 18px/1.3 Lexend}
+.front em{margin-top:auto;font-style:normal;font-size:14px;color:#c9d4ff}
+.back{background:var(--greenSoft);border:1.5px solid var(--green);color:var(--ink);transform:rotateY(180deg)}
+.back b{font:600 19px Lexend;color:var(--green)}
+/* 8 poll */
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scale button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:10px 4px;display:grid;gap:2px;font-weight:400;font-size:14px;line-height:1.2}
+.scale button b{font:600 22px Lexend;color:var(--blue)}
+.scale button.sel{border-color:var(--blue);background:var(--blueSoft)}
+.dist{display:grid;gap:8px;margin-top:4px}
+.dist div{display:grid;grid-template-columns:6.5em 1fr 3em;gap:10px;align-items:center;font-size:15px}
+.dist .track{height:22px;background:var(--panel);border-radius:6px;overflow:hidden}
+.dist .fill{height:100%;background:var(--line);border-radius:6px;transition:width .5s}
+.dist .you .fill{background:var(--blueFill)}
+.dist span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+/* 9 journal */
+.jgrid{display:grid;gap:16px}
+@media(min-width:760px){.jgrid{grid-template-columns:1fr 1fr}}
+.jcard{background:var(--panel);border-radius:14px;padding:16px}
+.jcard h3{font-size:18px;color:var(--blue);margin-bottom:4px}
+.jcard p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+textarea{width:100%;min-height:92px;font:16px/1.45 "Source Sans 3",sans-serif;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.jcard ul{margin:10px 0 0;padding-left:20px;font-size:15px}
+.saved{font-size:14px;color:var(--green)}
+/* 10 quiz */
+.qz{display:grid;gap:16px}
+.qq{background:var(--panel);border-radius:14px;padding:16px}
+.qq h3{font:600 18px/1.35 Lexend;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:10px 14px;font-weight:400;line-height:1.35}
+.opt.ok{border-color:var(--green);background:var(--greenSoft)}
+.opt.no{border-color:var(--amber);background:var(--amberSoft)}
+.score{font:600 20px Lexend;color:var(--blue)}
+footer{color:var(--muted);font-size:14px;padding-bottom:40px}
+.listen{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;background:var(--green);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:600 15px Lexend}
+.listen svg{width:18px;height:18px}.listen .pa{display:none}.listen.on .pa{display:block}.listen.on .pl{display:none}
+.listen.on{background:var(--blueFill)}
+.listen:hover{filter:brightness(1.1)}
+@media(max-width:600px){.listen span{display:none}.listen{padding:10px}}
+.grand{position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--blueFill);color:#fff;border-radius:999px;padding:10px 18px;font:600 16px Lexend;box-shadow:0 4px 14px rgba(20,27,51,.25)}
+.grand b{font-size:20px}
+.opt.fail{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.flip{cursor:pointer}
+.selfr{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.selfr button{min-height:38px;padding:6px 12px;font-size:15px;border-radius:8px}
+.selfr .y{background:var(--green);color:#fff;border:0}
+.selfr .n{background:transparent;border:1.5px solid var(--muted);color:var(--ink)}
+.selfr em{font-style:normal;font-weight:600}
+/* 11 video */
+.vwrap{display:grid;gap:20px}
+@media(min-width:900px){.vwrap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.screen{position:relative;border-radius:14px;overflow:hidden;background:#0b1430;aspect-ratio:16/9}
+.screen svg{position:absolute;inset:0;width:100%;height:100%}
+#vg{transform-box:view-box}
+.cap{margin-top:10px;background:var(--panel);color:var(--ink);font-size:17px;line-height:1.45;padding:10px 14px;border-radius:10px;min-height:3.4em}
+.bigplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1f3a93;display:grid;place-items:center}
+.bigplay svg{position:static;width:34px;height:34px}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.vbar button{padding:6px 14px}
+.segs{display:flex;gap:4px;flex:1 1 160px;min-width:120px}
+.segs button{flex:1;min-height:10px;height:10px;padding:0;border:0;border-radius:5px;background:var(--line)}
+.segs button.on{background:var(--blueFill)}
+.segs button.past{background:var(--green)}
+.vbar label{display:flex;gap:6px;align-items:center;font-size:15px}
+.chap{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chap button{width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1.5px solid transparent;padding:10px 12px;font-weight:400;display:flex;gap:10px;align-items:center}
+.chap button b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--blueSoft);color:var(--blue);font:600 14px Lexend}
+.chap button.on{border-color:var(--blue)}
+.chap button.on b{background:var(--blueFill);color:#fff}
+@media(max-width:600px){.acthead{padding:14px 16px}.body{padding:16px}.num{width:40px;height:40px;font-size:18px}.scale button{font-size:12px}.res{position:static}}
+@media(prefers-reduced-motion:reduce){.inner,.stack,.dist .fill,#vg{transition:none!important}.card.shake{animation:none}}
+</style>
+
+<header class="pad">
+  <div class="wrap">
+    <div class="logos"><img src="img/logo-igha.png" alt="Impact Global Health Alliance"><img src="img/logo-cbioigh.png" alt="CBIO Initiatives for Global Health"></div>
+    <h1>CBIO+ Learning Activities, narrated</h1>
+    <p>Eleven working examples of the exercise types planned for the CBIO+ Online Course. Each one uses content from the course. Press <b>Listen</b> on any activity to hear the narrator read its directions and questions. Try them as a learner would.</p>
+    <nav class="jump" aria-label="Activities">
+      <a href="#a1"><b>1</b>Scenario branching</a><a href="#a2"><b>2</b>Hotspot body map</a><a href="#a3"><b>3</b>Matching pairs</a><a href="#a4"><b>4</b>Sequencing</a><a href="#a5"><b>5</b>Budget sliders</a><a href="#a6"><b>6</b>Fill in the blank</a><a href="#a7"><b>7</b>Predict and flip</a><a href="#a8"><b>8</b>Self-assessment poll</a><a href="#a9"><b>9</b>Start-up journal</a><a href="#a10"><b>10</b>Knowledge check</a><a href="#a11"><b>11</b>Picture video</a>
+    </nav>
+  </div>
+</header>
+<div class="grand" aria-live="polite"><b id="grand">0</b> <span id="grandmax">points</span></div>
+
+<main class="pad">
+
+<section class="act" id="a1">
+  <div class="acthead"><div class="num">1</div><div><h2>Amina's baby is drinking water</h2><div class="kind">Scenario branching · Module: Home visits</div></div><button class="listen" data-a="a1" aria-label="Listen to activity 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Read the situation and choose what you would do. Each choice leads somewhere different. If a choice does not work out, go back and try another. Reaching the best outcome earns 4 points, minus 1 for each choice that does not work out.</div>
+    <div class="two">
+      <div class="story" id="story"></div>
+      <div>
+        <div class="score" id="s1score" style="margin-bottom:8px"></div>
+        <div class="path" id="path"></div>
+        <div id="sfb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a2">
+  <div class="acthead"><div class="num">2</div><div><h2>Where does high blood pressure do harm?</h2><div class="kind">Hotspot clicking · Module: Cardiometabolic disease (CMD)</div></div><button class="listen" data-a="a2" aria-label="Listen to activity 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> High blood pressure (hypertension) often has no symptoms, but over years it damages parts of the body. Tap every part it can damage. Five are correct. Each correct tap earns 2 points and each wrong tap loses 1.</div>
+    <div class="two">
+      <div class="bodymap">
+        <svg viewBox="0 0 220 440" role="img" aria-label="Body outline with organs to tap">
+          <g style="fill:light-dark(#e9dccb,#3a3550);stroke:var(--line)" stroke-width="2">
+            <circle cx="110" cy="52" r="36"/>
+            <rect x="98" y="84" width="24" height="16" rx="4"/>
+            <path d="M58 104 Q110 90 162 104 L170 250 Q110 262 50 250 Z"/>
+            <path d="M58 106 L30 200 L36 252 L48 250 L46 204 L70 138 Z"/>
+            <path d="M162 106 L190 200 L184 252 L172 250 L174 204 L150 138 Z"/>
+            <path d="M58 246 L64 420 L100 420 L106 262 Z"/>
+            <path d="M162 246 L156 420 L120 420 L114 262 Z"/>
+          </g>
+          <g class="organ" data-k="brain" tabindex="0" role="button" aria-label="Brain"><path class="glow" d="M84 42 Q86 20 110 20 Q134 20 136 42 Q136 52 110 52 Q84 52 84 42Z" fill="#e7a3b4" stroke="#b9677c" stroke-width="2"/></g>
+          <g class="organ" data-k="eyes" tabindex="0" role="button" aria-label="Eyes"><g class="glow" fill="#fff" stroke="#3f5aa8" stroke-width="2"><ellipse cx="97" cy="62" rx="8" ry="5.5"/><ellipse cx="123" cy="62" rx="8" ry="5.5"/></g><circle cx="97" cy="62" r="2.6" fill="#3f5aa8"/><circle cx="123" cy="62" r="2.6" fill="#3f5aa8"/></g>
+          <g class="organ" data-k="mouth" tabindex="0" role="button" aria-label="Mouth"><path class="glow" d="M98 75 q12 12 24 0 q-12 4 -24 0z" fill="#b9505a" stroke="#7e2a33" stroke-width="2" stroke-linejoin="round"/></g>
+          <g class="organ" data-k="lungs" tabindex="0" role="button" aria-label="Lungs"><g class="glow" fill="#f0a9a0" stroke="#b8625a" stroke-width="2"><path d="M101 112 q-30 2 -36 40 q-4 30 6 36 q14 6 30 -6 z"/><path d="M119 112 q30 2 36 40 q4 30 -6 36 q-14 6 -30 -6 z"/></g></g>
+          <g class="organ" data-k="heart" tabindex="0" role="button" aria-label="Heart"><path class="glow" d="M120 140 q8 -14 20 -6 q10 8 -2 24 l-18 20 l-18 -20 q-12 -16 -2 -24 q12 -8 20 6z" fill="#d6453d" stroke="#99251f" stroke-width="2"/></g>
+          <g class="organ" data-k="stomach" tabindex="0" role="button" aria-label="Stomach"><path class="glow" d="M92 186 q-16 4 -12 22 q6 20 30 14 q12 -4 8 -14 q-10 2 -14 -6 q-2 -12 -12 -16z" fill="#e8b66b" stroke="#a9772e" stroke-width="2"/></g>
+          <g class="organ" data-k="kidneys" tabindex="0" role="button" aria-label="Kidneys"><g class="glow" fill="#a8473f" stroke="#6f2620" stroke-width="2"><path d="M74 214 q-10 10 -2 24 q8 8 14 0 q-6 -6 0 -14 q-4 -14 -12 -10z"/><path d="M146 214 q10 10 2 24 q-8 8 -14 0 q6 -6 0 -14 q4 -14 12 -10z"/></g></g>
+          
+          <g class="organ" data-k="knees" tabindex="0" role="button" aria-label="Knees"><g class="glow" fill="#cfc3b2" stroke="#8b7f6e" stroke-width="2"><ellipse cx="72" cy="338" rx="10" ry="12"/><ellipse cx="148" cy="338" rx="10" ry="12"/></g></g>
+          <g class="organ" data-k="vessels" tabindex="0" role="button" aria-label="Blood vessels in the legs"><g class="glow" fill="none" stroke="#c0362c" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="3.6" d="M97 256 C94 276 89 300 87 322 C86 338 85 348 84 356"/>
+<path stroke-width="2.4" d="M93 276 C86 284 79 294 75 312 C73 322 72 330 72 334"/>
+<path stroke-width="1.4" d="M78 296 L69 302 M75 310 L68 318 M74 322 L67 330 M90 296 L95 304 M88 312 L94 320"/>
+<path stroke-width="1.4" d="M86 330 L92 336 M85 344 L78 346 M85 346 L91 350"/>
+<path stroke-width="2.6" d="M84 356 C79 368 75 382 73 398 C72 406 71 412 70 416"/>
+<path stroke-width="2.6" d="M84 356 L86 368"/>
+<path stroke-width="2.2" d="M86 368 C89 384 91 400 92 414"/>
+<path stroke-width="2" d="M86 368 C84 384 83 398 82 410"/>
+<path stroke-width="1.3" d="M70 414 L63 419 M92 413 L97 419 M77 380 L72 384 M90 386 L95 390"/>
+</g><g fill="none" stroke="transparent" stroke-width="16"><path d="M97 256 C94 276 89 300 87 322 C86 338 85 348 84 356 C79 368 75 382 73 398 L70 416"/><path d="M93 276 C86 284 79 294 75 312"/><path d="M86 368 C89 384 91 400 92 414"/></g><g transform="translate(220 0) scale(-1 1)"><g class="glow" fill="none" stroke="#c0362c" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="3.6" d="M97 256 C94 276 89 300 87 322 C86 338 85 348 84 356"/>
+<path stroke-width="2.4" d="M93 276 C86 284 79 294 75 312 C73 322 72 330 72 334"/>
+<path stroke-width="1.4" d="M78 296 L69 302 M75 310 L68 318 M74 322 L67 330 M90 296 L95 304 M88 312 L94 320"/>
+<path stroke-width="1.4" d="M86 330 L92 336 M85 344 L78 346 M85 346 L91 350"/>
+<path stroke-width="2.6" d="M84 356 C79 368 75 382 73 398 C72 406 71 412 70 416"/>
+<path stroke-width="2.6" d="M84 356 L86 368"/>
+<path stroke-width="2.2" d="M86 368 C89 384 91 400 92 414"/>
+<path stroke-width="2" d="M86 368 C84 384 83 398 82 410"/>
+<path stroke-width="1.3" d="M70 414 L63 419 M92 413 L97 419 M77 380 L72 384 M90 386 L95 390"/>
+</g><g fill="none" stroke="transparent" stroke-width="16"><path d="M97 256 C94 276 89 300 87 322 C86 338 85 348 84 356 C79 368 75 382 73 398 L70 416"/><path d="M93 276 C86 284 79 294 75 312"/><path d="M86 368 C89 384 91 400 92 414"/></g></g></g>
+        </svg>
+      </div>
+      <div>
+        <div><span class="tally" id="tally">0 of 5</span> <span style="color:var(--muted)">found</span></div>
+        <div class="score" id="s2score"></div>
+        <ul class="found" id="found"></ul>
+        <div class="row"><button class="ghost" id="bodyReset">Start again</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a3">
+  <div class="acthead"><div class="num">3</div><div><h2>Problems in the census, and what to do</h2><div class="kind">Matching pairs · Module: Mapping and census</div></div><button class="listen" data-a="a3" aria-label="Listen to activity 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Tap a problem on the left, then tap the action that solves it on the right. Correct pairs turn green and share a number. A pair matched on the first try earns 3 points, on the second try 2, and on the third 1.</div>
+    <div class="pairs">
+      <div><div class="colh">Problem the census pair meets</div><div id="probs"></div></div>
+      <div><div class="colh">What to do</div><div id="acts"></div></div>
+    </div>
+    <div class="row"><span class="score" id="mscore"></span></div>
+    <div id="mfb"></div>
+  </div>
+</section>
+
+<section class="act" id="a4">
+  <div class="acthead"><div class="num">4</div><div><h2>Steps of a home visit</h2><div class="kind">Sequencing · Module: Home visits (MCH)</div></div><button class="listen" data-a="a4" aria-label="Listen to activity 4"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> A CHW makes 11 scheduled home visits of about an hour each. The register on the CHW&rsquo;s phone guides each visit, and she ticks each step in it as she goes. Drag the steps of one visit into the right order, then press Check. A correct order earns 4 points on the first pass, 3 on the second, 2 on the third and 1 on the fourth. After four passes the correct order is shown in red.</div>
+    <div class="two">
+      <ol class="seq" id="seq"></ol>
+      <div>
+        <div class="row" style="margin-top:0"><button class="btn" id="seqCheck">Check my order</button><button class="ghost" id="seqShuffle">Start again</button></div>
+        <div class="row"><span class="score" id="sscore"></span></div>
+        <div id="qfb"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a5">
+  <div class="acthead"><div class="num">5</div><div><h2>Fit the program to the budget</h2><div class="kind">Sliders and calculator · Module: Budgeting with the calculator</div></div><button class="listen" data-a="a5" aria-label="Listen to activity 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> A donor offers <b>$140,000 a year</b>. Move the sliders until the yearly cost is within 3% of that amount, keeping each Care Group Volunteer (CGV) at 15 households or fewer. Think about what each change does to the quality of the program.</div>
+    <div class="two">
+      <div class="sliders" id="sliders"></div>
+      <div class="res" aria-live="polite">
+        <div style="color:var(--muted);font-size:15px">Yearly cost</div>
+        <div class="big" id="total">$0</div>
+        <div class="gap" id="gapline"></div>
+        <div class="barwrap"><div class="stack" id="stack"></div><div class="target" id="tline"><span>Donor offer</span></div></div>
+        <div class="legend" id="legend"></div>
+        <div class="staff" id="staff"></div>
+        <p class="note">A simplified teaching model with illustrative unit costs. The CBIO+ Budget Calculator uses your own costs, activities and years.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a6">
+  <div class="acthead"><div class="num">6</div><div><h2>CBIO+ key terms</h2><div class="kind">Fill in the blank · Module: Introduction to CBIO+</div></div><button class="listen" data-a="a6" aria-label="Listen to activity 6"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Type the missing word in each sentence, then press Check. Each blank is worth 3 points if right on the first try, 2 on the second and 1 on the third. After three wrong tries the answer is shown in red and earns no points.</div>
+    <ol class="blanks" id="blanks"></ol>
+    <div class="row"><button class="btn" id="blankCheck">Check</button><button class="ghost" id="blankShow">Show remaining answers</button><button class="ghost" id="blankReset">Start again</button><span class="score" id="blankScore"></span></div>
+  </div>
+</section>
+
+<section class="act" id="a7">
+  <div class="acthead"><div class="num">7</div><div><h2>Which tool answers the question?</h2><div class="kind">Predict, then flip · Module: The CBIO+ toolkit</div></div><button class="listen" data-a="a7" aria-label="Listen to activity 7"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Read each question a program team might ask. Decide which CBIO+ tool answers it, then tap the card to check and say honestly whether you were right. Each card you got right earns 1 point.</div>
+    <div class="flips" id="flips"></div>
+    <div class="row"><span class="score" id="s7score"></span></div>
+  </div>
+</section>
+
+<section class="act" id="a8">
+  <div class="acthead"><div class="num">8</div><div><h2>How ready are you to lead community entry?</h2><div class="kind">Self-assessment poll · Module: Community entry</div></div><button class="listen" data-a="a8" aria-label="Listen to activity 8"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Choose the answer that fits you today. You will then see how other learners answered and a suggestion for your next step. Completing the self-check earns 2 points.</div>
+    <div class="two">
+      <div>
+        <p style="margin:0 0 12px;font-weight:600">How confident are you that you could lead a first meeting with community leaders to introduce CBIO+?</p>
+        <div class="scale" id="scale"></div>
+        <div id="pfb"></div>
+        <div class="row"><span class="score" id="s8score"></span></div>
+      </div>
+      <div>
+        <div class="colh">How other learners answered</div>
+        <div class="dist" id="dist"></div>
+        <p class="note">Example figures for 64 learners, shown for the demonstration. The live course would show real pooled answers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a9">
+  <div class="acthead"><div class="num">9</div><div><h2>What could go wrong at start-up?</h2><div class="kind">Reflection journal · Module: Phasing a CBIO+ project</div></div><button class="listen" data-a="a9" aria-label="Listen to activity 9"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> For each stage, write one problem you expect in your own program and how you would prevent it. Then compare your notes with problems programs often report. Your notes stay on this device so you can return to them. Each stage earns 2 points once you have written at least 10 words and compared your note with the common problems.</div>
+    <div class="jgrid" id="journal"></div>
+    <div class="row"><button class="btn" id="jcopy">Copy my notes</button><button class="ghost" id="jclear">Clear notes</button><span class="score" id="s9score"></span><span class="saved" id="jsaved"></span></div>
+  </div>
+</section>
+
+<section class="act" id="a10">
+  <div class="acthead"><div class="num">10</div><div><h2>Why the program runs in this order</h2><div class="kind">Knowledge check with explanations · Modules 7 to 10</div></div><button class="listen" data-a="a10" aria-label="Listen to activity 10"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Choose an answer for each question. A right answer earns 3 points on the first try, 2 on the second and 1 on the third. After three wrong tries the answer is shown in red and earns no points.</div>
+    <div class="qz" id="quiz"></div>
+    <div class="row"><span class="score" id="qscore"></span><button class="ghost" id="qreset">Try again</button></div>
+  </div>
+</section>
+
+<section class="act" id="a11">
+  <div class="acthead"><div class="num">11</div><div><h2>How a Care Group reaches every household</h2><div class="kind">Narrated picture video · Module: Care Groups (add-on)</div></div><button class="listen" data-a="a11" aria-label="Listen to activity 11"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><span>Listen</span></button></div>
+  <div class="body">
+    <div class="dir"><b>Directions.</b> Press Play to watch a short video made from still pictures, narrated by the same voice. Use Back and Next, or the chapter list, to replay any part. There is no score for this activity.</div>
+    <div class="vwrap">
+      <div>
+        <div class="screen"><svg viewBox="0 0 800 450" role="img" aria-label="Picture video"><g id="vg"></g></svg><button class="bigplay" id="vbig" aria-label="Play video"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="currentColor"/></svg></button></div>
+        <div class="cap" id="vcap"></div>
+        <div class="vbar"><button class="ghost" id="vprev">Back</button><button class="btn" id="vplay">Play</button><button class="ghost" id="vnext">Next</button><div class="segs" id="vsegs"></div><label><input type="checkbox" id="vvoice" checked> Voice</label><label><input type="checkbox" id="vcc" checked> Captions</label></div>
+      </div>
+      <div><div class="colh">Chapters</div><ol class="chap" id="vchap"></ol></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="pad"><div class="wrap">Demonstration page for the CBIO+ Online Course · CBIO Initiatives for Global Health and Impact Global Health Alliance · Names and figures in the activities are examples. Narration: ElevenLabs voice &ldquo;Yna Agalo&rdquo;.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fb=(ok,title,text)=>`<div class="fb ${ok?'ok':'no'}"><strong>${title}</strong>${text}</div>`;
+const PT={};const setPts=(k,v,m)=>{PT[k]=[v,m];let a=0,b=0;for(const x in PT){a+=PT[x][0];b+=PT[x][1]}$('#grand').textContent=a;$('#grandmax').textContent=`of ${b} points`};
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const NA=new Audio();NA.preload='none';let nBtn=null,s1node='start',a1Auto=false;
+const setBtn=(b,on)=>{b.classList.toggle('on',on);b.querySelector('span').textContent=on?'Pause':'Listen'};
+const narr=(src,btn,force)=>{
+ if(!force&&nBtn===btn&&!NA.paused){NA.pause();setBtn(btn,false);return}
+ try{window.vHalt&&window.vHalt()}catch(e){}
+ if(nBtn)setBtn(nBtn,false);NA.src=src;NA.currentTime=0;nBtn=btn;setBtn(btn,true);
+ NA.play().catch(()=>setBtn(btn,false));
+};
+NA.onended=()=>{if(nBtn)setBtn(nBtn,false)};
+const narrSrc=a=>a==='a1'?`audio/a1_${s1node}.mp3`:`audio/${a}.mp3`;
+document.addEventListener('click',e=>{const b=e.target.closest('.listen');if(!b)return;if(b.dataset.a==='a1')a1Auto=true;narr(narrSrc(b.dataset.a),b)});
+const face=(c,hair)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" style="fill:var(--blueSoft)"/><path d="M12 64 q2 -20 20 -20 q18 0 20 20z" fill="${c}"/><circle cx="32" cy="27" r="12" fill="#7a4b2a"/><path d="M19 26 q0 -16 13 -16 q13 0 13 16 q-4 -8 -13 -8 q-9 0 -13 8z" fill="${hair}"/></svg>`;
+
+/* 1 scenario */
+const S={
+ start:{who:['Amina, mother of Yusuf',face('#2f8f3a','#c43d6b')],ctx:'Home visit. Yusuf is 5 months old. At last month’s visit you explained that babies should have only breast milk until 6 months. Amina tells you:',say:'“My mother-in-law says Yusuf is thirsty in this heat, so I have started giving him some water.”',ch:[
+  ['Tell Amina firmly that she must stop giving water from today.','a'],
+  ['Praise Amina for breastfeeding, ask what her mother-in-law said, and ask if you can talk with her mother-in-law together.','b'],
+  ['Say that a little water is fine because the weather is so hot.','c']]},
+ a:{end:0,title:'The practice continues.',text:'Amina looks down and agrees, but her mother-in-law decides much of what happens in the home and was not part of the talk. At the next visit Yusuf is still getting water. The information was right, but it missed the person who influences the decision.'},
+ c:{end:0,title:'This advice is not correct.',text:'Babies under 6 months need no water, even in hot weather. Breast milk is mostly water and meets all of a baby’s needs if the baby breastfeeds often.'},
+ b:{who:['Mama Fatima, Amina’s mother-in-law',face('#1f3a93','#5a5a5a')],ctx:'Amina calls her mother-in-law to join you. She sits down and says:',say:'“In my day we gave babies water from the first week, and my children grew strong.”',ch:[
+  ['Tell her that the old ways are wrong and that science has proved it.','b1'],
+  ['Thank her for caring for Yusuf, ask what she has noticed about him, explain why water is a risk before 6 months, and ask for her help.','b2']]},
+ b1:{end:0,title:'Mama Fatima becomes defensive.',text:'She feels her experience has been dismissed and says she will keep doing what she knows. Respecting her role keeps her open to the message.'},
+ b2:{end:1,title:'Well done. You won an ally.',text:'You explained that breast milk is mostly water, so Yusuf needs nothing else before 6 months, even in the heat. Water fills his small stomach, so he breastfeeds less, Amina makes less milk, and his growth can slow. Water and cups can also carry germs that cause diarrhoea. Mama Fatima agrees to remind Amina to breastfeed whenever Yusuf seems thirsty. You record this in the register and check on it at the next visit.'}
+};
+let trail=[],s1wrong=0,s1done=false;
+const s1show=()=>{const v=s1done?Math.max(4-s1wrong,0):0;setPts('a1',v,4);$('#s1score').textContent=s1done?`Score: ${v} of 4`:`Worth up to ${Math.max(4-s1wrong,0)} point${4-s1wrong===1?'':'s'}`};
+const renderStory=k=>{
+ const n=S[k];trail.push(k);s1node=k;if(a1Auto){const b=document.querySelector('.listen[data-a="a1"]');setTimeout(()=>narr(narrSrc('a1'),b,true),50)}
+ $('#path').innerHTML=trail.map((t,i)=>`<span>${i===0?'Start':'Choice '+i}</span>`).join('');
+ if(n.end!==undefined){
+  if(n.end)s1done=true;else s1wrong++;
+  s1show();
+  $('#sfb').innerHTML=fb(n.end,n.title,n.text)+`<div class="row">${n.end?'':'<button class="btn" id="sback">Go back one step</button>'}<button class="ghost" id="srestart">Start again</button></div>`;
+  if(!n.end)$('#sback').onclick=()=>{trail.pop();const p=trail.pop();renderStory(p)};
+  $('#srestart').onclick=()=>{trail=[];s1wrong=0;s1done=false;renderStory('start')};
+  return}
+ s1show();
+ $('#sfb').innerHTML='';
+ $('#story').innerHTML=`<p style="margin:0">${n.ctx}</p><div class="who">${n.who[1]}<div><div style="font-weight:600;font-size:15px;color:var(--muted)">${n.who[0]}</div><div class="quote">${n.say}</div></div></div><div style="font:600 17px Lexend">What do you do?</div><div class="choices">${n.ch.map(c=>`<button class="choice" data-g="${c[1]}">${c[0]}</button>`).join('')}</div>`;
+ document.querySelectorAll('#story .choice').forEach(b=>b.onclick=()=>renderStory(b.dataset.g));
+};
+renderStory('start');
+
+/* 2 body map */
+const O={brain:[1,'Brain','Raised pressure can burst or block a blood vessel in the brain (stroke) and over time raises the risk of dementia.'],
+ eyes:[1,'Eyes','It damages the small blood vessels at the back of the eye and can cause loss of vision.'],
+ heart:[1,'Heart','The heart works harder against high pressure. This leads to heart attack and heart failure.'],
+ kidneys:[1,'Kidneys','It damages the filters in the kidneys and is a leading cause of kidney failure.'],
+ vessels:[1,'Blood vessels','Arteries stiffen and narrow throughout the body. In the legs this reduces blood flow (peripheral artery disease), causing pain on walking and slow-healing wounds.'],
+ stomach:[0,'Stomach','Not one of the usual targets of high blood pressure.'],
+ lungs:[0,'Lungs','Not one of the organs that high blood pressure in the body’s arteries usually damages. A separate condition, pulmonary hypertension, raises pressure in the lungs’ own blood vessels.'],
+ mouth:[0,'Mouth','High blood pressure does not damage the mouth.'],
+ knees:[0,'Knees','Joint pain is not caused by high blood pressure.']};
+const got=new Set();
+const drawFound=()=>{
+ const hits=[...got].filter(k=>O[k][0]).length,miss=got.size-hits,v=Math.max(hits*2-miss,0);
+ $('#tally').textContent=`${hits} of 5`;
+ $('#s2score').textContent=`Score: ${v} of 10`;setPts('a2',v,10);
+ $('#found').innerHTML=[...got].map(k=>`<li>${O[k][0]?'<b>Yes. +2 </b>':'<b style="color:var(--amber)">Not this one. −1 </b>'}<strong>${O[k][1]}.</strong> ${O[k][2]}</li>`).reverse().join('');
+};
+document.querySelectorAll('.organ').forEach(g=>{
+ const go=()=>{const k=g.dataset.k;if(got.has(k))return;got.add(k);g.classList.add(O[k][0]?'hit':'miss');drawFound()};
+ g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+$('#bodyReset').onclick=()=>{got.clear();document.querySelectorAll('.organ').forEach(g=>g.classList.remove('hit','miss'));drawFound()};
+drawFound();
+
+/* 3 matching */
+const P=[['No one is home when the census pair arrives.','Record a call-back and return at a different time of day.'],
+ ['The household refuses to answer.','Explain the purpose again; if they still refuse, return later with a respected community leader.'],
+ ['A building has several floors with separate families.','Count each family that cooks and eats separately as its own household, with its own number.'],
+ ['The mother says a young child in the household died.','Fill in the retrospective mortality study form for that death.'],
+ ['An election falls during the census weeks.','Pause the census in that area and agree new dates with local leaders.'],
+ ['The family is away working in another town.','Apply the program’s rule on who counts as a resident and note the absence.']];
+let pick=null,done=0,score=0,first=0,miss={};
+const showScore=()=>{setPts('a3',score,18);$('#mscore').textContent=`Score: ${score} of ${P.length*3} · ${first} of ${P.length} matched on the first try`};
+const drawPairs=()=>{
+ pick=null;done=0;score=0;first=0;miss={};showScore();
+ $('#probs').innerHTML=shuffle(P.map((p,i)=>[p[0],i])).map(p=>`<button class="card" data-i="${p[1]}" data-s="p">${p[0]}</button>`).join('');
+ $('#acts').innerHTML=shuffle(P.map((p,i)=>[p[1],i])).map(p=>`<button class="card" data-i="${p[1]}" data-s="a">${p[0]}</button>`).join('');
+ $('#mfb').innerHTML='';
+ document.querySelectorAll('#a3 .card').forEach(c=>c.onclick=()=>{
+  if(c.classList.contains('done'))return;
+  if(!pick||pick.dataset.s===c.dataset.s){if(pick)pick.classList.remove('sel');pick=c;c.classList.add('sel');return}
+  if(pick.dataset.i===c.dataset.i){done++;{const k=c.dataset.i,pts=Math.max(3-(miss[k]||0),0);score+=pts;if(!miss[k])first++;showScore()}[pick,c].forEach(x=>{x.classList.remove('sel');x.classList.add('done');x.dataset.tag=done});pick=null;
+   if(done===P.length)$('#mfb').innerHTML=fb(1,'All six matched.','These are among the most common situations census pairs meet. The “what if” boxes in each lesson cover more.')+'<div class="row"><button class="ghost" id="mre">Play again</button></div>',$('#mre').onclick=drawPairs;}
+  else{{const k=(pick.dataset.s==='p'?pick:c).dataset.i;miss[k]=(miss[k]||0)+1;showScore()}c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400)}
+ });
+};
+drawPairs();
+
+/* 4 sequence */
+const STEPS=['Greet the family and explain the purpose of today\u2019s visit.','Open the family\u2019s page in the register, ask how the action agreed last time went, and tick the result.','Go through the danger-sign checks the register shows, ticking each one; refer at once if you find a sign.','Teach the lesson the register suggests, using its picture page, and mark it as taught.','Ask what could make the new practice hard, and solve problems together.','Agree on one small action the family will try, and tick it in the register.','Close the visit in the register, which sets the date of the next visit.','Tell the family when you will return, and say goodbye.'];
+const SPTS=[4,3,2,1],EXPL='Danger signs come early so that a sick mother or child is referred before time is spent teaching. Each step is ticked in the register as it happens, and closing the visit sets the next date.';
+let sPass=0,sDone=false,sScore=0,sortS=null;
+const seqStatus=()=>{setPts('a4',sDone?sScore:0,4);$('#sscore').textContent=sDone?`Score: ${sScore} of 4`:`Pass ${sPass+1} of 4 · worth ${SPTS[sPass]} point${SPTS[sPass]>1?'s':''} if correct`};
+const drawSeq=()=>{sPass=0;sDone=false;sScore=0;$('#seq').innerHTML=shuffle(STEPS.map((s,i)=>[s,i])).map(s=>`<li data-i="${s[1]}"><span>${s[0]}</span><span class="grip" aria-hidden="true">≡</span></li>`).join('');$('#qfb').innerHTML='';if(sortS)sortS.option('disabled',false);seqStatus()};
+drawSeq();
+if(window.Sortable)sortS=new Sortable($('#seq'),{animation:150,ghostClass:'ghostitem',onStart:()=>document.querySelectorAll('#seq li').forEach(l=>l.classList.remove('right','wrong'))});
+$('#seqCheck').onclick=()=>{
+ if(sDone)return;
+ const li=[...document.querySelectorAll('#seq li')];let ok=0;
+ li.forEach((l,i)=>{const r=+l.dataset.i===i;ok+=r;l.classList.toggle('right',r);l.classList.toggle('wrong',!r)});
+ if(ok===STEPS.length){sScore=SPTS[sPass];sDone=true;if(sortS)sortS.option('disabled',true);$('#qfb').innerHTML=fb(1,`Correct order on pass ${sPass+1}. +${sScore} point${sScore>1?'s':''}.`,EXPL)}
+ else{sPass++;
+  if(sPass>=4){sDone=true;sScore=0;const ul=$('#seq');li.sort((x,y)=>x.dataset.i-y.dataset.i).forEach(l=>{l.classList.remove('right','wrong');l.classList.add('fail');ul.appendChild(l)});if(sortS)sortS.option('disabled',true);$('#qfb').innerHTML=fb(0,'No points this time.','The correct order is now shown in red. '+EXPL)}
+  else{const left=4-sPass;$('#qfb').innerHTML=fb(0,`${ok} of ${STEPS.length} in the right place.`,`Steps in orange are out of place. Drag them and check again. ${left} ${left>1?'passes':'pass'} left.`)}}
+ seqStatus()};
+$('#seqShuffle').onclick=drawSeq;
+
+/* 5 budget */
+const SL=[
+ ['pop','Population served',10000,80000,1000,45000,v=>v.toLocaleString('en-US'),'People in the catchment area'],
+ ['hh','Households per CGV',6,20,1,12,v=>v,'Each volunteer visits these households'],
+ ['cgv','CGVs per CHW',10,40,1,24,v=>v,'Volunteers one CHW trains and supervises'],
+ ['pay','CHW stipend per month',80,300,10,150,v=>'$'+v,'Paid to each CHW'],
+ ['sup','CHWs per supervisor',4,12,1,8,v=>v,'Each supervisor oversees these CHWs']];
+$('#sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="r_${s[0]}">${s[1]}<output id="o_${s[0]}"></output></label><input type="range" id="r_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${s[5]}"><small>${s[7]}</small></div>`).join('')+'<div class="row" style="margin-top:0"><button class="ghost" id="breset">Reset</button></div>';
+const TARGET=140000,COL=['#1f3a93','#5b7be0','#2f8f3a','#8cc63f','#b0b8cc'];
+const calc=()=>{
+ const v={};SL.forEach(s=>{v[s[0]]=+$('#r_'+s[0]).value;$('#o_'+s[0]).textContent=s[6](v[s[0]])});
+ const hh=Math.round(v.pop/5),cgvs=Math.ceil(hh/v.hh),chws=Math.ceil(cgvs/v.cgv),sups=Math.ceil(chws/v.sup);
+ const parts=[['CHW stipends',chws*v.pay*12],['Supervisors',sups*450*12],['CGV training and materials',cgvs*30],['Census and updates',hh*0.8],['Management and transport',38000]];
+ const tot=parts.reduce((a,p)=>a+p[1],0),max=Math.max(tot,TARGET)*1.08,diff=tot-TARGET,pct=diff/TARGET*100;
+ $('#total').textContent='$'+Math.round(tot).toLocaleString('en-US');
+ const inRange=Math.abs(pct)<=3&&v.hh<=15;
+ $('#gapline').innerHTML=inRange?`<span style="color:var(--green)">Within 3% of the offer. Budget met.</span>`:v.hh>15&&Math.abs(pct)<=3?`<span style="color:var(--amber)">On budget, but ${v.hh} households per CGV is too many to visit well.</span>`:`<span style="color:var(--amber)">${diff>0?'Over':'Under'} by $${Math.abs(Math.round(diff)).toLocaleString('en-US')} (${Math.abs(pct).toFixed(1)}%)</span>`;
+ $('#stack').style.width=(tot/max*100)+'%';
+ $('#stack').innerHTML=parts.map((p,i)=>`<i style="width:${p[1]/tot*100}%;background:${COL[i]}" title="${p[0]}"></i>`).join('');
+ $('#tline').style.left=(TARGET/max*100)+'%';
+ $('#legend').innerHTML=parts.map((p,i)=>`<i style="background:${COL[i]}"></i><span>${p[0]}</span><span>$${Math.round(p[1]).toLocaleString('en-US')}</span>`).join('');
+ $('#staff').innerHTML=[['Households',hh],['CGVs',cgvs],['CHWs',chws],['Supervisors',sups]].map(x=>`<div><b>${x[1].toLocaleString('en-US')}</b>${x[0]}</div>`).join('');
+};
+document.querySelectorAll('#sliders input').forEach(i=>i.oninput=calc);
+$('#breset').onclick=()=>{SL.forEach(s=>$('#r_'+s[0]).value=s[5]);calc()};
+calc();
+
+/* 6 blanks */
+const B=[['CBIO stands for Census-Based, ',['impact'],'-Oriented.','The approach is judged by its effect on deaths and health, not only by activities completed.'],
+ ['The CBIO approach was first developed in ',['bolivia'],', in South America.','Perry and colleagues described it from work in Bolivia in the 1990s.'],
+ ['When a household reports the death of a young child during the census, the census pair fills in the retrospective ',['mortality'],' study form.','Live births come from the census form itself.'],
+ ['A ',['verbal'],' autopsy is an interview with the family to find the likely cause of a death.','Child and maternal forms are used during the life of the project.'],
+ ['The ',['kpc'],' survey measures knowledge, practices and coverage.','It follows the mortality study, which points to the problem areas.'],
+ ['A Care Group Volunteer is responsible for no more than ',['15','fifteen'],' households.','The course teaches a permitted range of about 8 to 15.']];
+$('#blanks').innerHTML=B.map((b,i)=>`<li>${b[0]}<input id="b${i}" aria-label="Blank ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">${b[2]}<span class="why" id="w${i}" hidden>${b[3]}</span></li>`).join('');
+const tries=B.map(()=>0),fin=B.map(()=>0);let bscore=0;
+B.forEach((b,i)=>{const t=document.createElement('span');t.className='tries';t.id='t'+i;$('#w'+i).before(t);$('#b'+i).addEventListener('input',e=>{if(e.target.className==='no')e.target.className=''})});
+const pretty=b=>b[1][0]==='kpc'?'KPC':b[1][0].replace(/^./,c=>c.toUpperCase());
+const showB=()=>{setPts('a6',bscore,18);const n=fin.filter(Boolean).length;$('#blankScore').textContent=`Score: ${bscore} of ${B.length*3}`+(n===B.length?` · ${tries.filter((t,i)=>t===0&&fin[i]===1).length} of ${B.length} right on the first try`:'')};
+const setT=(i,txt,col)=>{const t=$('#t'+i);t.textContent=txt;t.style.color=col};
+const failB=i=>{const el=$('#b'+i);el.value=pretty(B[i]);el.className='fail';el.readOnly=true;fin[i]=2;setT(i,'No points. The correct answer is shown in red.','var(--red)');$('#w'+i).hidden=false};
+$('#blankCheck').onclick=()=>{B.forEach((b,i)=>{if(fin[i])return;const el=$('#b'+i),v=el.value.trim().toLowerCase();if(!v)return;
+ if(b[1].includes(v)){const pts=3-tries[i];bscore+=pts;fin[i]=1;el.className='ok';el.readOnly=true;setT(i,`Correct. +${pts} point${pts>1?'s':''}.`,'var(--green)');$('#w'+i).hidden=false}
+ else{tries[i]++;if(tries[i]>=3)failB(i);else{el.className='no';const left=3-tries[i];setT(i,`Not right. ${left} ${left>1?'tries':'try'} left.`,'var(--amber)')}}});showB()};
+$('#blankReset').onclick=()=>{bscore=0;B.forEach((b,i)=>{tries[i]=0;fin[i]=0;const el=$('#b'+i);el.value='';el.className='';el.readOnly=false;setT(i,'','');$('#w'+i).hidden=true});showB()};
+showB();
+$('#blankShow').onclick=()=>{B.forEach((b,i)=>{if(!fin[i])failB(i)});showB()};
+
+/* 7 flip cards */
+const F=[['How many households, women and children live in our area?','Census','Every household is visited and listed, so the program knows its whole population and can reach everyone.'],
+ ['Which causes of child death matter most here, and how high is mortality now?','Retrospective mortality study','Deaths reported in the census are recorded on the study form to set the baseline and point to priorities.'],
+ ['Why did this child die, and could the death have been prevented?','Verbal autopsy','A trained interviewer asks the family about the illness and the delays in getting care.'],
+ ['What share of mothers practise the key behaviours, and what is the coverage of services?','KPC survey','A sample survey of knowledge, practices and coverage, repeated to measure change.'],
+ ['Why do some mothers do a behaviour while others do not?','Barrier Analysis','It compares Doers and Non-doers to find which beliefs and barriers make the difference.'],
+ ['Which poor families have well-nourished children, and what do they do differently?','Positive Deviance Inquiry','It finds families who succeed with the same resources and spreads their practices.']];
+const fres=F.map(()=>null);
+const s7show=()=>{const v=fres.filter(x=>x===1).length;setPts('a7',v,6);$('#s7score').textContent=`Score: ${v} of 6`+(fres.every(x=>x!==null)?' · all cards checked':'')};
+$('#flips').innerHTML=F.map((f,i)=>`<div class="flip" role="button" tabindex="0" aria-pressed="false" data-i="${i}"><div class="inner"><div class="face front"><small>Which tool?</small><span class="q">${f[0]}</span><em>Decide, then tap to check</em></div><div class="face back"><b>${f[1]}</b><span>${f[2]}</span><div class="selfr" id="fr${i}"><button class="y" data-v="1">I got it</button><button class="n" data-v="0">I missed it</button></div></div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach(c=>{
+ const t=()=>{c.classList.toggle('on');c.setAttribute('aria-pressed',c.classList.contains('on'))};
+ c.addEventListener('click',e=>{if(e.target.closest('.selfr'))return;t()});
+ c.addEventListener('keydown',e=>{if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t()}});
+});
+document.querySelectorAll('.selfr button').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.closest('.flip').dataset.i;if(fres[i]!==null)return;fres[i]=+b.dataset.v;$('#fr'+i).innerHTML=fres[i]?'<em style="color:var(--green)">+1 point</em>':'<em style="color:var(--muted)">No point. Review this tool.</em>';s7show()});
+s7show();
+
+/* 8 poll */
+const LV=['Not at all','A little','Somewhat','Quite','Very'],EX=[4,11,22,19,8];
+const TIP=['Start with the community entry lesson and its role play before going on.','Watch the site-visit clip of a first meeting, then try the role play with a colleague.','Review the trust-building lesson, and practise answering the objections in the role-play kit.','You are nearly ready. Plan your first meeting with the checklist, and ask a supervisor to observe.','Offer to coach a colleague. Teaching others is the best test of your own skill.'];
+let mine=-1;
+const drawPoll=()=>{setPts('a8',mine<0?0:2,2);$('#s8score').textContent=mine<0?'':'Score: 2 of 2 for completing the self-check';
+ const counts=EX.map((c,i)=>c+(i===mine?1:0)),tot=counts.reduce((a,b)=>a+b,0);
+ $('#scale').innerHTML=LV.map((l,i)=>`<button class="${i===mine?'sel':''}" data-i="${i}"><b>${i+1}</b>${l}</button>`).join('');
+ $('#dist').innerHTML=LV.map((l,i)=>`<div class="${i===mine?'you':''}"><span>${l}${i===mine?' (you)':''}</span><span class="track"><span class="fill" style="display:block;width:${mine<0?0:counts[i]/tot*100}%"></span></span><span>${mine<0?'':Math.round(counts[i]/tot*100)+'%'}</span></div>`).join('');
+ $('#pfb').innerHTML=mine<0?'':fb(1,'Your next step',TIP[mine]);
+ document.querySelectorAll('#scale button').forEach(b=>b.onclick=()=>{mine=+b.dataset.i;drawPoll()});
+};
+drawPoll();
+
+/* 9 journal */
+const J=[['Community entry','Meeting leaders, the MOH and local government before work begins.',['Leaders not briefed feel bypassed and withhold support.','Expectations of payment or gifts are raised at the first meeting.','The project is seen as a parallel system by district health staff.']],
+ ['Mapping and census','Drawing the map and visiting every household.',['Scattered or hidden households are missed on the map.','Census pairs use different definitions of a household.','Work falls behind when it rains, or during holidays and elections.']],
+ ['Choosing Care Group Volunteers','Selection by neighbours and first training.',['Leaders choose relatives instead of trusted neighbours.','Volunteers live far from the households they serve.','Too many households are assigned to each volunteer.']],
+ ['Staffing and supervision','Hiring CHWs and setting up supervision.',['Late recruitment delays the census.','Supervisors have no transport or travel budget.','Registers and forms arrive after training has started.']]];
+let notes={};try{notes=JSON.parse(localStorage.getItem('cbio-journal')||'{}')}catch(e){}
+$('#journal').innerHTML=J.map((j,i)=>`<div class="jcard"><h3>${j[0]}</h3><p>${j[1]}</p><textarea id="j${i}" placeholder="A problem I expect, and how I would prevent it"></textarea><div class="row"><button class="ghost" data-r="${i}">Compare with common problems</button></div><ul id="jr${i}" hidden>${j[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+J.forEach((j,i)=>{const t=$('#j'+i);t.value=notes[i]||'';let tm;t.oninput=()=>{notes[i]=t.value;clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('cbio-journal',JSON.stringify(notes));$('#jsaved').textContent='Saved on this device'}catch(e){}},400)}});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const u=$('#jr'+b.dataset.r);u.hidden=!u.hidden;b.textContent=u.hidden?'Compare with common problems':'Hide common problems'});
+$('#jcopy').onclick=async()=>{const txt=J.map((j,i)=>`${j[0]}\n${($('#j'+i).value||'(no note)')}`).join('\n\n');try{await navigator.clipboard.writeText(txt);$('#jsaved').textContent='Copied. Paste it into an email or document.'}catch(e){$('#jsaved').textContent='Copy is not available here. Select the text and copy it instead.'}};
+$('#jclear').onclick=()=>{notes={};J.forEach((j,i)=>$('#j'+i).value='');try{localStorage.removeItem('cbio-journal')}catch(e){}$('#jsaved').textContent='Notes cleared'};
+
+const jOpen=new Set();
+const jScore=()=>{let v=0;J.forEach((j,i)=>{const w=($('#j'+i).value.match(/\S+/g)||[]).length;if(w>=10&&jOpen.has(i))v+=2});setPts('a9',v,8);$('#s9score').textContent=`Score: ${v} of 8`};
+J.forEach((j,i)=>$('#j'+i).addEventListener('input',jScore));
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{jOpen.add(+b.dataset.r);jScore()}));
+$('#jclear').addEventListener('click',jScore);
+jScore();
+
+/* 10 quiz */
+const Q=[['Why does the KPC survey come after the retrospective mortality study?',['The mortality study shows which problems cause most deaths, so the KPC can measure the behaviours that matter for them.','The KPC survey is cheaper to run late in the first year.','The Ministry of Health requires this order in every country.','The KPC survey replaces the census once it is done.'],0,'The mortality study points to the problem areas. The KPC then measures knowledge, practices and coverage in those areas.'],
+ ['Why does the course not calculate a baseline maternal mortality ratio from the census?',['Maternal deaths are too rare in one program area to show reliable patterns.','Families never report maternal deaths.','The census does not ask about women.','Maternal deaths are counted only by hospitals.'],0,'Even in high-mortality areas, a program population has few maternal deaths, so the ratio would be too uncertain to guide decisions. Verbal autopsies of the deaths that do occur are more useful.'],
+ ['When is the retrospective mortality study form filled in?',['During the census, only when a household mentions the death of a child under the set age.','At every household, whether or not a death is reported.','At the end of the project, to measure impact.','By health facility staff from clinic records.'],0,'The form is used only for households that report a death. Live births are taken from the census form.'],
+ ['How many scheduled home visits does the course teach a CHW to make?',['11 visits of about an hour each','4 visits of about 15 minutes each','One visit each month for 5 years','Visits only when the family asks'],0,'The course teaches 11 scheduled visits of about 60 minutes, timed to the stages of pregnancy and early childhood.']];
+const qTry=Q.map(()=>0),qPts=Q.map(()=>null);
+const qShow=()=>{const v=qPts.reduce((a,b)=>a+(b||0),0);setPts('a10',v,12);$('#qscore').textContent=`Score: ${v} of 12`};
+const drawQuiz=()=>{
+ $('#quiz').innerHTML=Q.map((q,i)=>{const order=shuffle(q[1].map((o,j)=>j));return `<div class="qq"><h3>${i+1}. ${q[0]}</h3><div class="opts">${order.map(j=>`<button class="opt" data-q="${i}" data-o="${j}">${q[1][j]}</button>`).join('')}</div><div id="qf${i}"></div></div>`}).join('');
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.q,o=+b.dataset.o,q=Q[i];if(qPts[i]!==null||b.classList.contains('no'))return;
+  if(o===q[2]){qPts[i]=3-qTry[i];b.classList.add('ok');$('#qf'+i).innerHTML=fb(1,`Correct. +${qPts[i]} point${qPts[i]>1?'s':''}.`,q[3])}
+  else{qTry[i]++;b.classList.add('no');
+   if(qTry[i]>=3){qPts[i]=0;document.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>{if(+x.dataset.o===q[2])x.classList.add('fail')});$('#qf'+i).innerHTML=`<div class="fb no" style="border-color:var(--red)"><strong style="color:var(--red)">No points. The right answer is shown in red.</strong>${q[3]}</div>`}
+   else{const left=3-qTry[i];$('#qf'+i).innerHTML=fb(0,`Not right. ${left} ${left>1?'tries':'try'} left.`,'Think again about the question and choose another answer.')}}
+  qShow();
+ });
+};
+drawQuiz();qShow();
+$('#qreset').onclick=()=>{qTry.fill(0);qPts.fill(null);drawQuiz();qShow()};
+
+/* 11 picture video */
+const SK=['#8a5a3b','#6b4226','#a06a45','#5a3820','#7b4e30'],WR=['#c43d6b','#e8a33d','#2f8f3a','#7a3fb0','#d6453d','#1f8fa3'];
+const per=(x,y,s,shirt,skin,wrap,seated)=>{const hy=seated?-46:-58;return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="${seated?4:28}" rx="${seated?24:16}" ry="4" fill="rgba(0,0,0,.18)"/>${seated?`<path d="M-24 4 q2 -14 24 -14 q22 0 24 14z" fill="${shirt}" opacity=".75"/><path d="M-16 0 q0 -36 16 -36 q16 0 16 36z" fill="${shirt}"/>`:`<rect x="-10" y="-2" width="8" height="28" rx="3" fill="${skin}"/><rect x="2" y="-2" width="8" height="28" rx="3" fill="${skin}"/><path d="M-17 2 l5 -46 q12 -8 24 0 l5 46z" fill="${shirt}"/>`}<rect x="-4" y="${hy+8}" width="8" height="8" fill="${skin}"/><circle cx="0" cy="${hy}" r="12" fill="${skin}"/>${wrap?`<path d="M-13 ${hy-2} q1 -16 13 -16 q12 0 13 16 q-13 -7 -26 0z" fill="${wrap}"/>`:`<path d="M-12 ${hy-3} q2 -12 12 -12 q10 0 12 12 q-12 -5 -24 0z" fill="#2a1a10"/>`}</g>`};
+const sky=(a,b)=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="-40" y="-40" width="880" height="400" fill="url(#sk)"/>`;
+const groundG=(c,y)=>`<rect x="-40" y="${y}" width="880" height="${490-y}" fill="${c}"/>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0 L-6 -90 L6 -90 L10 0z" fill="#6b4a2b"/><circle cx="-40" cy="-110" r="48" fill="#2f7d3a"/><circle cx="30" cy="-120" r="56" fill="#3b9147"/><circle cx="-5" cy="-160" r="46" fill="#46a352"/><circle cx="60" cy="-95" r="34" fill="#2f7d3a"/></g>`;
+const house=(x,y,s,w,r)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-34" y="-46" width="68" height="46" fill="${w}"/><path d="M-42 -44 L0 -78 L42 -44z" fill="${r}"/><rect x="-8" y="-28" width="16" height="28" fill="#5a3a22"/><rect x="14" y="-36" width="12" height="10" fill="#f6e2a8"/></g>`;
+const chart=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 0 L-14 -120 M30 0 L14 -120 M0 -10 L0 -120" stroke="#6b4a2b" stroke-width="5"/><rect x="-46" y="-178" width="92" height="74" rx="3" fill="#fff" stroke="#c9c2b0" stroke-width="3"/><circle cx="-14" cy="-150" r="10" fill="#a06a45"/><path d="M-28 -114 q0 -26 14 -26 q14 0 14 26z" fill="#c43d6b"/><circle cx="4" cy="-128" r="7" fill="#a06a45"/><path d="M18 -160 l12 0 M18 -148 l18 0 M18 -136 l10 0" stroke="#1f3a93" stroke-width="4"/></g>`;
+const bub=(x,y,t)=>`<g transform="translate(${x} ${y})"><rect x="-34" y="-26" width="68" height="34" rx="12" fill="#fff"/><path d="M-6 8 l6 10 l4 -10z" fill="#fff"/><text x="0" y="-4" text-anchor="middle" font-family="Lexend,sans-serif" font-size="16" fill="#1f3a93">${t}</text></g>`;
+const V=[
+ {t:'The Care Group meets',k:[1,1.12,70,60],c:'Every two weeks, a paid community health worker, often called a promoter, meets a Care Group of about 10 to 16 volunteers and teaches one lesson using a picture flipchart.',
+  d:()=>sky('#fbe7c1','#f4cf8c')+groundG('#d9b77a',300)+tree(150,300,1.2)+chart(600,330,1)+per(680,350,1.25,'#1f3a93',SK[0],'#1f3a93')+Array.from({length:10},(_,i)=>{const a=Math.PI*(0.15+0.7*i/9);return per(470-Math.cos(a)*230,330+Math.sin(a)*70,1,WR[i%6],SK[i%5],WR[(i+3)%6],1)}).join('')},
+ {t:'Volunteers practise',k:[1.1,1,50,55],c:'The volunteers then practise the lesson on each other, in pairs, until each one can teach it clearly and with confidence.',
+  d:()=>sky('#fbe7c1','#f4cf8c')+groundG('#d9b77a',300)+tree(700,300,1)+[0,1,2,3].map(i=>{const x=120+i*170,y=350+(i%2)*20;return per(x-30,y,1.05,WR[i],SK[i],WR[i+1],1)+per(x+30,y,1.05,WR[i+2],SK[i+1],WR[(i+4)%6],1)+`<rect x="${x-44}" y="${y-56}" width="26" height="20" rx="2" fill="#fff" stroke="#c9c2b0"/>`+bub(x+30,y-96,'✓')}).join('')},
+ {t:'Each volunteer goes home',k:[1,1.15,45,60],c:'Each volunteer returns to her own neighbourhood, where she is responsible for about 8 to 15 nearby households.',
+  d:()=>sky('#cfe8f2','#eef6f2')+groundG('#b9d48f',260)+`<path d="M400 470 C380 400 420 330 400 262" stroke="#d9b77a" stroke-width="56" fill="none"/>`+[[150,300],[250,380],[120,430],[620,300],[560,390],[690,430],[300,270],[500,268]].map((p,i)=>house(p[0],p[1],.9,['#f3e1c0','#e9c9a0','#f7efe0'][i%3],['#b5532f','#7a4b2a','#8f3b2b'][i%3])+`<path d="M400 360 L${p[0]} ${p[1]-20}" stroke="#1f3a93" stroke-width="2" stroke-dasharray="5 6" opacity=".55"/>`).join('')+per(400,380,1.35,'#2f8f3a',SK[2],'#e8a33d')},
+ {t:'A visit to a mother',k:[1.05,1.18,55,55],c:'In each home she teaches the same lesson to the mother and others who care for the child, and they agree on one small action to try.',
+  d:()=>`<rect x="-40" y="-40" width="880" height="530" fill="#ecd9b8"/><rect x="-40" y="320" width="880" height="170" fill="#c89f6a"/><rect x="560" y="80" width="140" height="240" fill="#7a4b2a"/><rect x="120" y="90" width="120" height="90" fill="#bfe0ef" stroke="#7a4b2a" stroke-width="8"/>`+per(300,380,1.6,'#c43d6b',SK[1],'#e8a33d',1)+`<ellipse cx="318" cy="318" rx="20" ry="12" fill="#f3e1c0"/><circle cx="334" cy="312" r="9" fill="${SK[2]}"/>`+per(490,380,1.6,'#2f8f3a',SK[2],'#e8a33d',1)+`<rect x="424" y="282" width="56" height="44" rx="3" fill="#fff" stroke="#c9c2b0" stroke-width="2"/><circle cx="440" cy="298" r="6" fill="#a06a45"/><path d="M432 320 q0 -14 8 -14 q8 0 8 14z" fill="#c43d6b"/><path d="M454 296 h18 M454 306 h14" stroke="#1f3a93" stroke-width="3"/>`},
+ {t:'Reporting to the CHW',k:[1.12,1,70,50],c:'At the next Care Group meeting she reports births, deaths, sick children and pregnant women, and the CHW enters them in the register.',
+  d:()=>sky('#fbe7c1','#f4cf8c')+groundG('#d9b77a',300)+tree(110,300,.9)+per(300,370,1.4,'#2f8f3a',SK[2],'#e8a33d')+bub(330,190,'2 births')+per(470,370,1.4,'#1f3a93',SK[0],'#1f3a93')+`<g transform="translate(600 90)"><rect width="150" height="270" rx="20" fill="#141b33"/><rect x="10" y="22" width="130" height="226" rx="8" fill="#fff"/><rect x="10" y="22" width="130" height="30" rx="8" fill="#1f3a93"/><text x="75" y="42" text-anchor="middle" font-family="Lexend,sans-serif" font-size="13" fill="#fff">Register</text>`+['Birth','Birth','Sick child','Pregnancy'].map((t,i)=>`<g transform="translate(20 ${74+i*42})"><rect width="22" height="22" rx="5" fill="#2f8f3a"/><path d="M5 11 l5 5 l8 -10" stroke="#fff" stroke-width="3" fill="none"/><text x="32" y="16" font-family="Source Sans 3,sans-serif" font-size="15" fill="#141b33">${t}</text></g>`).join('')+`</g>`},
+ {t:'One meeting reaches many homes',k:[1,1.08,30,50],c:'So one Care Group meeting of about 12 volunteers can reach about 150 households, at low cost, with every family hearing the same lesson.',
+  d:()=>`<rect x="-40" y="-40" width="880" height="530" fill="#1f3a93"/><circle cx="110" cy="225" r="34" fill="#fff"/><text x="110" y="300" text-anchor="middle" font-family="Lexend,sans-serif" font-size="18" fill="#fff">1 CHW</text>`+Array.from({length:12},(_,i)=>{const y=50+i*31;return `<path d="M144 225 L330 ${y}" stroke="#8ea8ff" stroke-width="1.5"/><circle cx="340" cy="${y}" r="11" fill="#5fd07a"/>`+Array.from({length:12},(_,j)=>`<circle cx="${400+j*30}" cy="${y}" r="7" fill="#f6b65a"/>`).join('')}).join('')+`<text x="340" y="438" text-anchor="middle" font-family="Lexend,sans-serif" font-size="16" fill="#fff">12 volunteers</text><text x="565" y="438" text-anchor="middle" font-family="Lexend,sans-serif" font-size="16" fill="#fff">about 150 households</text>`}
+];
+let vi=0,vPlaying=false,vTimer=null;
+const VA=new Audio();const VD=[11.18,6.92,6.71,8.25,8.54,9.46];
+const rmo=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#vsegs').innerHTML=V.map((v,i)=>`<button data-i="${i}" aria-label="Chapter ${i+1}"></button>`).join('');
+$('#vchap').innerHTML=V.map((v,i)=>`<li><button data-i="${i}"><b>${i+1}</b>${v.t}</button></li>`).join('');
+const vEst=i=>VD[i]*1000+700;
+const vLabel=()=>{$('#vplay').textContent=vPlaying?'Pause':(vi===V.length-1&&$('#vplay').dataset.end?'Replay':'Play');$('#vbig').hidden=vPlaying};
+const vShow=(i,anim)=>{
+ vi=i;const g=$('#vg'),k=V[i].k;g.innerHTML=V[i].d();
+ g.style.transition='none';g.style.transformOrigin=`${k[2]}% ${k[3]}%`;g.style.transform=`scale(${k[0]})`;g.getBoundingClientRect();
+ if(anim&&!rmo){g.style.transition=`transform ${vEst(i)}ms linear`;g.style.transform=`scale(${k[1]})`}
+ $('#vcap').textContent=V[i].c;$('#vcap').hidden=!$('#vcc').checked;
+ document.querySelectorAll('#vsegs button').forEach((b,j)=>{b.className=j<i?'past':j===i?'on':''});
+ document.querySelectorAll('#vchap button').forEach((b,j)=>b.classList.toggle('on',j===i));
+};
+const vStop=()=>{clearTimeout(vTimer);try{VA.pause()}catch(e){}};
+window.vHalt=()=>{if(vPlaying){vPlaying=false;vStop();vLabel()}};
+const vPlay=i=>{
+ vStop();delete $('#vplay').dataset.end;vShow(i,vPlaying);vLabel();if(!vPlaying)return;
+ let done=false;const est=vEst(i);
+ const adv=()=>{if(done)return;done=true;clearTimeout(vTimer);if(!vPlaying)return;if(i<V.length-1)vTimer=setTimeout(()=>vPlay(i+1),700);else{vPlaying=false;$('#vplay').dataset.end=1;vLabel()}};
+ if($('#vvoice').checked){NA.pause();if(nBtn)setBtn(nBtn,false);VA.src=`audio/v${i}.mp3`;VA.onended=adv;VA.onerror=()=>{clearTimeout(vTimer);vTimer=setTimeout(adv,est)};VA.play().catch(()=>{clearTimeout(vTimer);vTimer=setTimeout(adv,est)});vTimer=setTimeout(adv,est*3)}
+ else vTimer=setTimeout(adv,est);
+};
+const vToggle=()=>{if(vPlaying){vPlaying=false;vStop();vLabel()}else{vPlaying=true;vPlay($('#vplay').dataset.end?0:vi)}};
+$('#vplay').onclick=vToggle;$('#vbig').onclick=vToggle;
+$('#vprev').onclick=()=>vPlay(Math.max(vi-1,0));$('#vnext').onclick=()=>vPlay(Math.min(vi+1,V.length-1));
+document.querySelectorAll('#vsegs button,#vchap button').forEach(b=>b.onclick=()=>vPlay(+b.dataset.i));
+$('#vcc').onchange=()=>{$('#vcap').hidden=!$('#vcc').checked};
+$('#vvoice').onchange=()=>{if(!$('#vvoice').checked)try{VA.pause()}catch(e){}};
+vShow(0,false);vLabel();
+
+}
+</script>
