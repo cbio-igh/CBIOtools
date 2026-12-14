@@ -301,10 +301,18 @@ const MCHN_FIELDS = [
     {id:"m_meaningfulUser", label:"Meaningful app licence, per user per year", type:"money", val:180, min:0, max:600, step:10, dep:"m_meaningful"},
     {id:"m_meaningfulUsers", label:"Meaningful app licences, number of users", type:"int", val:0, min:0, max:3000, step:1, dep:"m_meaningful",
       info:"Starts at zero. The licence row stays in the budget and costs nothing until a number of users is entered here."},
-    {id:"m_anthroKit", label:"Anthropometry kit (scale, height board, MUAC)", type:"money", val:130, min:0, max:400, step:10},
+    {id:"m_anthroKit", label:"Anthropometry kit (scale, MUAC tapes)", type:"money", val:115, min:0, max:400, step:5,
+      help:"Height boards are a separate line below, which starts at zero."},
+    {id:"m_heightBoards", label:"Height / length boards, number", type:"int", val:0, min:0, max:500, step:1,
+      info:"Starts at zero. Screening in the community for acute malnutrition uses the MUAC tape and a check for swelling of both feet, and a low MUAC is enough to refer, so CHWs do not need height boards. Enter a number if the project will measure stunting or weight-for-height, for example in its surveys. The row stays in the budget and costs nothing until a number is entered."},
+    {id:"m_heightBoard", label:"Height / length board, each", type:"money", val:15, min:0, max:600, step:5,
+      help:"Locally made board. Imported survey-grade boards cost much more."},
     {id:"m_chvKit", label:"CHV / promoter field kit (bag, badge, shirts, boots)", type:"money", val:50, min:0, max:300, step:5},
-    {id:"m_dayLabor", label:"Day labour (census / mapping), per person-day", type:"money", val:10, min:0, max:60, step:1},
-    {id:"m_paintCan", label:"Paint for household numbering (1 can / 20 HH)", type:"money", val:15, min:0, max:60, step:1},
+    {id:"m_dayLabor", label:"Census enumeration, per person-day", type:"money", val:10, min:0, max:60, step:1},
+    {id:"m_mapGuide", label:"Community mapping guides, per person-day (30 HH/day)", type:"money", val:10, min:0, max:60, step:1,
+      help:"Set to 0 when the census is recorded on a digital map with GPS, as in the CBIO+ Registers."},
+    {id:"m_paintCan", label:"Paint for household numbering (1 can / 20 HH)", type:"money", val:15, min:0, max:60, step:1,
+      help:"Set to 0 when each house gets its number from a GPS point, as in the CBIO+ Registers."},
     {id:"m_chvTrain", label:"CHV / promoter orientation, per person", type:"money", val:25, min:0, max:300, step:5},
     {id:"m_cgvTrain", label:"CGV orientation & selection, per CGV", type:"money", val:15, min:0, max:200, step:5, dep:"m_careGroups"},
     {id:"m_baCost", label:"Barrier Analysis + PDI (lump sum)", type:"money", val:1000, min:0, max:8000, step:50, dep:"m_ba",
@@ -314,9 +322,17 @@ const MCHN_FIELDS = [
     {id:"m_recognition", label:"Volunteer recognition, per volunteer per year", type:"money", val:8, min:0, max:100, step:1},
     {id:"m_refresher", label:"Refresher / supervision, per volunteer per year", type:"money", val:8, min:0, max:100, step:1},
     {id:"m_sms", label:"SMS credits & staff airtime, per year (lump)", type:"money", val:1800, min:0, max:20000, step:100, dep:"m_meaningful"},
+    {id:"m_router", label:"Portable router for syncing tablets, each", type:"money", val:30, min:0, max:300, step:5, dep:"m_meaningful",
+      info:"One for each CHW/CHV and promoter. Volunteers' tablets send and receive their records through it at Care Group meetings. Set to 0 if tablets have their own SIM cards or sync at an office."},
+    {id:"m_dataBundle", label:"Data bundle, per router per month", type:"money", val:5, min:0, max:100, step:1, dep:"m_meaningful"},
+    {id:"m_dbHost", label:"Database hosting, per month", type:"money", val:25, min:0, max:1000, step:5, dep:"m_meaningful",
+      info:"A paid hosting plan for the project's database, so that it is backed up and is not paused when unused for a few days. Set to 0 if a software licence already includes hosting."},
+    {id:"m_laptop", label:"Laptop for the data administrator", type:"money", val:500, min:0, max:3000, step:50, dep:"m_meaningful",
+      help:"One laptop, for settings, reports and exports. Set to 0 if the organization already has one."},
     {id:"m_transport", label:"Staff transport between communities, per year", type:"money", val:3600, min:0, max:30000, step:100},
     {id:"m_office", label:"Office operations part-charge, per year", type:"money", val:1581, min:0, max:30000, step:100},
-    {id:"m_kpcRound", label:"KPC survey, per round (2 areas)", type:"money", val:1300, min:0, max:12000, step:100, dep:"m_kpc"},
+    {id:"m_kpcRound", label:"KPC survey, per round (2 areas)", type:"money", val:1300, min:0, max:12000, step:100, dep:"m_kpc",
+      help:"When the survey is recorded on tablets, this is enumerator time: sampling, forms and tabulation need no separate budget."},
     {id:"m_audit", label:"Data-quality audit & external review, per year", type:"money", val:3000, min:0, max:20000, step:100},
     {id:"m_dissemCost", label:"Dissemination, per year", type:"money", val:300, min:0, max:40000, step:100, dep:"m_dissem"},
     {id:"m_tbaInc", label:"TBA incentive, per facility delivery", type:"money", val:1.5, min:0, max:20, step:.5, dep:"m_tba"},
@@ -564,6 +580,7 @@ function modelMCHN(){
   }
   drv("years","Project duration (years)",years,"int","recurring costs repeat each year");
   if(V.m_tba) drv("facRate","Facility-delivery rate (for TBA incentive)",V.m_facilityDeliv/100,"pct");
+  drv("hBoards","Height / length boards (number)",V.m_heightBoards,"int","starts at zero; enter a number if boards will be bought");
   if(V.m_meaningful) drv("mUsers","Meaningful app licences (number of users)",V.m_meaningfulUsers,"int","starts at zero; enter the number of users if licences will be paid");
   drv("contRate","Contingency / FOREX reserve rate",V.m_contPct/100,"pct","applied to all cash lines");
   const qP = V.m_careGroups ? "+{prom}" : "", qG = V.m_careGroups ? "+{CGV}" : "";
@@ -585,7 +602,7 @@ function modelMCHN(){
   // Census & set-up (one-time)
   if(V.m_vitalEvents){
     push("Census & set-up","Census enumeration (extra CHV days, 10 HH/day)","person-day",V.m_dayLabor,ceil(HH/10),true,"org",CE("{HH}/10"));
-    push("Census & set-up","Community mapping guides (30 HH/day)","person-day",V.m_dayLabor,ceil(HH/30),true,"org",CE("{HH}/30"));
+    push("Census & set-up","Community mapping guides (30 HH/day)","person-day",V.m_mapGuide,ceil(HH/30),true,"org",CE("{HH}/30"));
     push("Census & set-up","Household numbering paint (1 can / 20 HH)","can",V.m_paintCan,ceil(HH/20),true,"org",CE("{HH}/20"));
   }
   push("Census & set-up","CHV / promoter orientation training","person",V.m_chvTrain,CHV+promoters,true,"org","{CHW}"+qP);
@@ -600,7 +617,12 @@ function modelMCHN(){
     if(cgvDigital) push("Equipment","Tablets for Care Group Volunteers","tablet",V.m_tablet,CGV,true,"org","{CGV}");
   }
   if(V.m_careGroups) push("Equipment","CGV pouch for flipchart & materials + ID","CGV",V.m_cgvTablet,CGV,true,"org","{CGV}");
-  push("Equipment","Anthropometry kits (scale, board, MUAC)","kit",V.m_anthroKit,CHV,true,"org","{CHW}");
+  push("Equipment","Anthropometry kits (scale, MUAC tapes)","kit",V.m_anthroKit,CHV,true,"org","{CHW}");
+  push("Equipment","Height / length boards","board",V.m_heightBoard,V.m_heightBoards,true,"org","{hBoards}",true);
+  if(V.m_meaningful){
+    push("Equipment","Portable routers for syncing tablets","router",V.m_router,CHV+promoters,true,"org","{CHW}"+qP);
+    push("Equipment","Laptop for the data administrator","laptop",V.m_laptop,1,true,"org");
+  }
   push("Equipment","CHV / promoter field kits","kit",V.m_chvKit,CHV+promoters,true,"org","{CHW}"+qP);
 
   // Birthing center capital (one-time) + supplies (recurring)
@@ -620,6 +642,8 @@ function modelMCHN(){
   if(V.m_meaningful){
     push("Community & recurring","Meaningful app licences","user-year",V.m_meaningfulUser,V.m_meaningfulUsers,false,"org","{mUsers}",true);
     push("Community & recurring","SMS credits & staff airtime","year",V.m_sms,1,false,"org");
+    push("Community & recurring","Data bundles for syncing (per router)","router-year",V.m_dataBundle*12,CHV+promoters,false,"org","{CHW}"+qP);
+    push("Community & recurring","Database hosting","year",V.m_dbHost*12,1,false,"org");
   }
   push("Community & recurring","Staff transport between communities","year",V.m_transport,1,false,"org");
   push("Community & recurring","Office operations (part-charge)","year",V.m_office,1,false,"org");

@@ -8,6 +8,8 @@ Planning tools for projects that use the Census-Based, Impact-Oriented approach 
 
   **Download Excel budget** produces a workbook with two sheets. The Budget sheet lists the main parameters at the top (population, staffing ratios, project length, contingency / FOREX rate, exchange rate; the list differs for the two project types), then the budget by cost category with a subtotal for each, a contingency / FOREX reserve row, the total, and the total in local currency. Inputs are in blue. Quantities and costs are formulas, so the budget recalculates when an input is changed in Excel. The Settings sheet records every setting chosen in the tool.
 
+  Maternal and child health budgets (December 2026) also have lines for portable routers and data bundles for syncing tablets, database hosting, a laptop for the data administrator, and height / length boards (zero until a number is entered; the anthropometry kit is now scale and MUAC tapes only). Community mapping guides have their own unit cost, so that they and household-numbering paint can be set to zero when the census is recorded on a digital map with GPS.
+
   Cardiometabolic projects use the role names Leader Neighbor, Leader Neighbor Trainer and CHO / Promoter. The Meaningful app licence row is kept in both project types and starts at zero users.
 
 ## Using the tools
