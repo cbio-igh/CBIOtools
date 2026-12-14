@@ -126,6 +126,7 @@
   table.yr tr.tot td{border-top:1px solid var(--ink);font-weight:700}
   table.yr td.z,table.yr th.z{color:var(--rule)}
 
+  .updated{font-size:12px;color:var(--ink-soft);margin:8px 0 0}
   footer{margin-top:34px;padding-top:18px;border-top:2px solid var(--ink);font-size:12px;color:var(--ink-soft)}
   footer h4{font-family:var(--display);font-size:14px;margin:0 0 8px;color:var(--ink)}
   footer ul{margin:0 0 14px;padding-left:18px}
@@ -144,6 +145,8 @@
     <p class="eyebrow">Impact Global Health Alliance &middot; Census-Based, Impact-Oriented + Care Groups</p>
     <h1>CBIO+ Project Budget Calculator</h1>
     <p class="lede">Set the assumptions for a service area and see what a CBIO+ project costs, how the cost splits across funders, and what it works out to per person reached. Choose the project type first, then set only that type's parameters. Every figure is editable &mdash; the defaults are planning-level estimates drawn from IGHA partner budgets, not quotes. When the figures are set, use &ldquo;Download Excel budget&rdquo; for a workbook with the main parameters at the top and the budget by cost category below, or save a re-openable copy of this page.</p>
+
+    <p class="updated">Calculator last updated: 14 December 2026.</p>
 
     <div class="identity" id="identity">
       <div class="idfield"><label for="id_org">Organization name</label><input type="text" id="id_org" placeholder="your organization" maxlength="80"></div>
@@ -1127,9 +1130,12 @@ document.getElementById("copyBtn").addEventListener("click",async ()=>{
   setTimeout(()=>btn.textContent="Copy summary",2000);
 });
 
+function todayText(){ return new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); }
+function dateText(iso){ const d=new Date(iso+"T12:00:00"); return isNaN(d)?iso:d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); }
 function summaryText(m,A){
   const L=[]; const orgLabel=IDENT.org||"Implementing org";
-  L.push("CBIO+ PROJECT BUDGET — DRAFT");
+  L.push("CBIO+ PROJECT BUDGET");
+  L.push("Last updated: "+todayText());
   L.push((TYPE==="MCHN"?"Maternal & Child Health / Nutrition":"Cardiometabolic (Hypertension)")+" project");
   if(IDENT.area||IDENT.country) L.push("Area: "+(IDENT.area||"")+(IDENT.country?", "+IDENT.country:""));
   if(IDENT.org) L.push("Organization: "+IDENT.org);
@@ -1351,12 +1357,13 @@ function exportXLSX(){
 
   // ---- Budget sheet: main parameters at the top, then the budget by cost category ----
   const rows=[];
-  rows.push([T("CBIO+ Project Budget (draft)",4)]);
+  rows.push([T("CBIO+ Project Budget",4)]);
   rows.push([T((isM?"Maternal & Child Health / Nutrition":"Cardiometabolic (Hypertension)")+" project",1)]);
   rows.push([T("Organization",1),T(IDENT.org||"")]);
   rows.push([T("Area / catchment",1),T(IDENT.area||"")]);
   rows.push([T("Country",1),T(IDENT.country||"")]);
   rows.push([T("Scenario",1),T(nameEl().value.trim())]);
+  rows.push([T("Last updated",1),T(todayText())]);
   rows.push([T("Blue figures are inputs you can change. Black figures are calculated from them, so the budget updates when an input changes.")]);
   rows.push([]);
   rows.push([T("CALCULATION DRIVERS",5),T("Value",5),T("Note",5)]);
@@ -1492,7 +1499,8 @@ document.getElementById("xlsxBtn").addEventListener("click",()=>{ try{ exportXLS
 if(SAVED){
   document.getElementById("typeMCHN").classList.toggle("active",TYPE==="MCHN");
   document.getElementById("typeCMD").classList.toggle("active",TYPE==="CMD");
-  savedNote.textContent="Opened from a saved scenario"+(SAVED.name?": "+SAVED.name:"")+". Every figure is still adjustable; Reset returns to the built-in defaults.";
+  savedNote.textContent="Opened from a saved scenario"+(SAVED.name?": "+SAVED.name:"")+"."+(SAVED.savedOn?" Last updated: "+dateText(SAVED.savedOn)+".":"")+" Every figure is still adjustable; Reset returns to the built-in defaults.";
+  if(SAVED.name) document.title=SAVED.name;
   savedNote.classList.add("show");
 }
 wireIdentity();
