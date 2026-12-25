@@ -442,14 +442,14 @@ const CMD_FIELDS = [
   {sec:"Volunteer kits, screening equipment & supplies", note:"Per-volunteer support, shared measurement gear, and consumable supplies.", collapsed:true, items:[
     {id:"c_tablet", label:"Tablet (Leader Neighbors, Trainers, Promoters, spares)", type:"money", val:140, min:0, max:600, step:10, dep:"c_tabletCounsel"},
     {id:"c_ighaTablets", label:"— of which funded by IGHA (rest by the org)", type:"int", val:33, min:0, max:400, step:1, dep:"c_tabletCounsel"},
-    {id:"c_router", label:"Portable router for syncing tablets, each (one per Trainer)", type:"money", val:30, min:0, max:300, step:5, dep:"c_tabletCounsel", help:"Not priced in the Ghana budget. Same example price as the maternal and child health type."},
-    {id:"c_dataBundle", label:"Data bundle, per router per month", type:"money", val:5, min:0, max:100, step:1, dep:"c_tabletCounsel", help:"Not priced in the Ghana budget. Same example price as the maternal and child health type."},
+    {id:"c_router", label:"Portable router for syncing tablets, each (one per Trainer)", type:"money", val:30, min:0, max:300, step:5, dep:"c_tabletCounsel", help:"Not in the Ghana budget. Pocket 4G routers were advertised in Ghana at about GHS 165 to 450 ($14 to $39) in December 2026."},
+    {id:"c_dataBundle", label:"Data bundle, per router per month", type:"money", val:5, min:0, max:100, step:1, dep:"c_tabletCounsel", help:"Not in the Ghana budget. About GHS 57. Check bundle prices with the local networks."},
     {id:"c_meaningfulUser", label:"Meaningful app licence, per user per year", type:"money", val:180, min:0, max:600, step:10, dep:"c_tabletCounsel",
       info:"Annual per-user licence price for IGHA's Meaningful data platform. The row stays in the budget, and costs nothing until a number of users is entered in the next field."},
     {id:"c_meaningfulUsers", label:"Meaningful app licences, number of users", type:"int", val:0, min:0, max:500, step:1, dep:"c_tabletCounsel",
       info:"Starts at zero. Enter the number of users only if the project will pay for Meaningful licences."},
-    {id:"c_lmtKit", label:"Leader Neighbor Trainer work-support kit (raincoat, boots, torch, bag)", type:"money", val:173, min:0, max:600, step:1,
-      help:"This price was set when the kit held a bicycle. Lower it to a local price for the kit without one."},
+    {id:"c_lmtKit", label:"Leader Neighbor Trainer work-support kit (raincoat, boots, torch, bag)", type:"money", val:86, min:0, max:600, step:1,
+      help:"The Ghana budget had $173 with a bicycle. This is $87 less, the price of a cheap used adult bicycle in Accra (GHS 1,000, December 2026)."},
     {id:"c_lmtID", label:"Leader Neighbor Trainer ID (T-shirt + badge)", type:"money", val:6, min:0, max:60, step:1},
     {id:"c_lmKit", label:"Leader Neighbor kit (yearly gift, badge, T-shirt)", type:"money", val:16, min:0, max:120, step:2},
     {id:"c_bpMonitor", label:"Blood-pressure monitor, each", type:"money", val:38, min:0, max:200, step:1, dep:"c_bpScreen"},
@@ -492,8 +492,8 @@ const CMD_FIELDS = [
       info:"The Ghana budget plans 10. Each pair lists the household and, for each adult aged 35 or older, measures blood pressure, height and waist and asks the diabetes risk questions. Ten in three hours is 18 minutes a household, which is fast: check it in the practice shifts."},
     {id:"c_callback", label:"Extra shifts for return visits to absent adults", type:"pct", val:10, min:0, max:50, step:5},
     {id:"c_enumTrainDays", label:"Enumerator training, days (paid as two shifts a day)", type:"int", val:2, min:0, max:10, step:1},
-    {id:"c_supPay", label:"Survey supervisor, per week", type:"money", val:0, min:0, max:1000, step:5, help:"Not priced in the Ghana budget. Enter a local rate, or leave at zero if a staff member does this work."},
-    {id:"c_supWeeks", label:"Weeks of Survey supervisor time", type:"int", val:8, min:0, max:52, step:1, help:"About 5 weeks for the census and baseline survey and 3 for the endline survey."},
+    {id:"c_supPct", label:"Survey supervisor pay above the enumerator rate", type:"pct", val:20, min:0, max:200, step:5,
+      info:"One supervisor works the same shifts as the enumerator pairs: training, the census with the baseline survey, and the endline survey. At 20% above $5 the rate is $6 for each 3-hour shift. Walking the project boundary before the census is not counted."},
     {id:"c_kpcN", label:"KPC survey interviews, each round", type:"int", val:300, min:0, max:3000, step:10, dep:"c_kpc"},
     {id:"c_kpcMin", label:"Minutes per KPC interview", type:"int", val:35, min:5, max:120, step:5, dep:"c_kpc",
       info:"The baseline interviews are done by the enumerator pairs during the census, in extra time. The same pairs do the endline survey in about three weeks. The cost covers interview time only, so allow more if sampled homes are far apart."},
@@ -736,6 +736,7 @@ function modelCMD(){
   const censusShifts=ceil(HH/V.c_hhPerShift*(1+V.c_callback/100));
   const kpcShifts=V.c_kpc?ceil(V.c_kpcN*V.c_kpcMin/180):0;
   const shiftsPerPair=ceil((censusShifts+kpcShifts)/V.c_enumPairs);
+  const supRate=V.c_shiftPay*(1+V.c_supPct/100);
 
   S["Catchment population"]=numf(pop);
   S["Households"]=numf(HH);
@@ -858,7 +859,9 @@ function modelCMD(){
   if(V.c_kpc) push(CS,"KPC baseline survey, interviews during the census","person-shift",V.c_shiftPay,kpcShifts*2,true,"org",CE("{kpcN}*{kpcMin}/180")+"*2");
   push(CS,"Formative research (2 to 3 Barrier Analysis studies)","lump",V.c_formative,1,true,"org");
   if(V.c_kpc) push(CS,"KPC endline survey, interviews","person-shift",V.c_shiftPay,kpcShifts*2,false,"org",CE("{kpcN}*{kpcMin}/180")+"*2",false,true);
-  push(CS,"Survey supervisor (enter a local rate)","week",V.c_supPay,V.c_supWeeks,true,"org","",true);
+  const qKpc=CE("{kpcN}*{kpcMin}/180");
+  push(CS,"Survey supervisor, training and census (enumerator rate + "+V.c_supPct+"%)","shift",supRate,V.c_enumTrainDays*2+shiftsPerPair,true,"org","{enumDays}*2+"+CE("("+CE("{HH}/{hhShift}*(1+{callback})")+(V.c_kpc?"+"+qKpc:"")+")/{pairs}"));
+  if(V.c_kpc) push(CS,"Survey supervisor, endline survey (enumerator rate + "+V.c_supPct+"%)","shift",supRate,ceil(kpcShifts/V.c_enumPairs),false,"org",CE(qKpc+"/{pairs}"),false,true);
 
   // Community (one-time + recurring)
   push("Community activities","Community entry & sensitization","lump",V.c_entryC,1,true,"org");
