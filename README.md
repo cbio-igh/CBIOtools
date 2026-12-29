@@ -16,15 +16,23 @@ Planning tools for projects that use the Census-Based, Impact-Oriented approach 
 
 - **Sample budgets** (`budget-calculator/samples/`). Saved copies of the calculator filled in for two example 24-month maternal and child health projects in Kenya, each with its Excel workbook: `sample-mch-2400hh-104k` (2,400 households, about $104,000) and `sample-mch-1200hh-50k` (1,200 households, within $50,000). They match the example work plans kept with the CBIO+ MCH Register. A saved copy holds the calculator as it was on the day it was saved, so re-save the samples after changing the calculator.
 
+- **SILVER Project Calculator: New Mexico** (`silver-calculator-nm/index.html`). A single-file budget tool for SILVER, a healthy-aging home visiting program that applies CBIO+ to older adults: census-based enrollment, volunteer visitors organized in Care Groups (Tier 1), and 90-day episodes from certified community health workers, promotoras, or tribal Community Health Representatives (Tier 2). Inputs are the number of adults 60 and older in the chosen communities, the share who enroll, staffing ratios, what the program gives people, and funding. It shows expenses, funding, the funding gap, unit costs, and an illustration of avoided costs to payers. "Save this scenario" downloads a copy that reopens with the figures already set.
+
+  This edition (29 December 2026) was adapted from the North Carolina calculator. It adds New Mexico Medicaid billing for CHW and CHR services (CPT 98960, 30-minute units) beside the Medicare Community Health Integration codes, a household census line, a visit kit for each volunteer (blood pressure monitor and room thermometer), and volunteer mileage in the core budget. It removes the North Carolina Healthy Opportunities Pilots and the congregational framing. **Several defaults are placeholders with no New Mexico source yet** (salaries, travel, training, census cost, acceptance rate, share of episodes billed to each payer); the footer of the tool lists them. The Medicaid rate ($30 per unit, from Health Care Authority materials of July 2024) and the 2027 Medicare amounts (estimates) should be checked before use. SILVER has been designed and costed but not yet run in the field.
+
+- **SILVER Project Calculator: North Carolina** (`silver-calculator-nc/index.html`). The original SILVER calculator, for a congregation-based program for adults 55 and older in the mountain counties of western North Carolina. Added to this repository unchanged on 29 December 2026.
+
 ## Using the tools
 
 Each tool is one HTML file with no installation. Open it in a browser, or use the web address once GitHub Pages is turned on for this repository (Settings, Pages, deploy from the `main` branch, root folder):
 
 - https://cbio-igh.github.io/CBIOtools/
 - https://cbio-igh.github.io/CBIOtools/budget-calculator/
+- https://cbio-igh.github.io/CBIOtools/silver-calculator-nm/
+- https://cbio-igh.github.io/CBIOtools/silver-calculator-nc/
 
-The calculator loads its fonts from Google Fonts when online and falls back to system fonts offline. All calculation runs in the browser; nothing is sent to a server.
+The calculators load their fonts from Google Fonts when online and fall back to system fonts offline. All calculation runs in the browser; nothing is sent to a server.
 
 ## Notes
 
-The calculator's figures are planning-level approximations. Verify local wages, ratios and prices before submitting a budget.
+The calculators' figures are planning-level approximations. Verify local wages, ratios and prices before submitting a budget.

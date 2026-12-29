@@ -1,0 +1,732 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SILVER Project Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#EEF0EA; --paper-2:#F7F8F4; --ink:#1E2A24; --ink-soft:#4A5A52;
+    --spruce:#2F5D50; --slate:#46607A; --ochre:#B4832A; --brick:#9C3B2E;
+    --rule:#C9CFC4; --rule-2:#DDE1D8;
+    --shadow:0 1px 0 rgba(30,42,36,.06), 0 8px 24px -18px rgba(30,42,36,.5);
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    --body:"Public Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --display:"Bitter",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 72px}
+
+  .masthead{padding:34px 0 20px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--spruce);margin:0 0 10px}
+  .masthead h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.04;margin:0;letter-spacing:-.015em}
+  .masthead p{margin:10px 0 0;max-width:66ch;color:var(--ink-soft)}
+  .masthead .tools{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+  .scenario-line{margin:16px 0 0!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .scenario-line label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--spruce)}
+  .scenario-line input{
+    font-family:var(--body);font-size:14px;padding:6px 10px;min-width:280px;flex:1;max-width:420px;
+    border:1px solid var(--rule);border-radius:2px;background:#fff;color:var(--ink)
+  }
+  .scenario-line input:focus{border-color:var(--spruce)}
+  .savednote{
+    margin:12px 0 0;padding:10px 13px;border-left:3px solid var(--spruce);
+    background:rgba(47,93,80,.08);font-size:13px;color:var(--ink);border-radius:0 2px 2px 0;display:none
+  }
+  .savednote.show{display:block}
+
+  button{font-family:var(--body);font-size:13.5px;cursor:pointer}
+  .btn{background:var(--paper-2);border:1px solid var(--rule);color:var(--ink);padding:7px 13px;border-radius:2px;font-weight:500}
+  .btn:hover{border-color:var(--spruce);color:var(--spruce)}
+  .btn-primary{background:var(--spruce);border-color:var(--spruce);color:#fff}
+  .btn-primary:hover{background:#26493F;color:#fff}
+  :focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+
+  .balance{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule);padding:14px 0 12px;margin-bottom:26px}
+  .balance-inner{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+  .bars{display:grid;gap:7px;min-width:0}
+  .barrow{display:grid;grid-template-columns:92px 1fr 128px;gap:12px;align-items:center}
+  .barlabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .track{height:16px;background:var(--rule-2);border-radius:1px;overflow:hidden;position:relative}
+  .fill{height:100%;width:0;transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .fill-rev{background:var(--spruce)}
+  .fill-exp{background:var(--slate)}
+  .gapmark{position:absolute;top:0;bottom:0;background-image:repeating-linear-gradient(135deg,var(--brick) 0 2px,transparent 2px 6px);opacity:.85}
+  .barval{font-family:var(--mono);font-size:13.5px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+  .netbox{text-align:right;border-left:1px solid var(--rule);padding-left:22px}
+  .netbox .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .netbox .val{font-family:var(--mono);font-size:clamp(20px,2.6vw,28px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+  .val.pos{color:var(--spruce)}
+  .val.neg{color:var(--brick)}
+  .netbox .sub{font-size:12px;color:var(--ink-soft);margin-top:1px}
+
+  .cols{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+  @media (max-width:980px){.cols{grid-template-columns:1fr}}
+
+  .card{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card > summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:baseline;border-bottom:1px solid transparent}
+  .card[open] > summary{border-bottom-color:var(--rule-2)}
+  .card > summary::-webkit-details-marker{display:none}
+  .card > summary::before{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--spruce);border-bottom:2px solid var(--spruce);transform:rotate(-45deg);transition:transform .2s;position:relative;top:-2px}
+  .card[open] > summary::before{transform:rotate(45deg)}
+  .card h2{font-family:var(--display);font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .card .cardnote{font-size:12.5px;color:var(--ink-soft);margin-left:auto;text-align:right;max-width:44ch}
+  .fields{padding:6px 16px 16px}
+
+  .field{padding:11px 0;border-bottom:1px dotted var(--rule);display:grid;gap:7px;position:relative}
+  .field:last-child{border-bottom:0}
+  .field .top{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:baseline}
+  .field label{font-weight:500;font-size:14px}
+  .field .help{font-size:12.5px;color:var(--ink-soft);grid-column:1/-1;margin-top:-3px}
+  .field.off{opacity:.42;pointer-events:none}
+
+  .info{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;margin-left:6px;padding:0;flex:none;
+    border:1px solid var(--spruce);border-radius:50%;background:transparent;color:var(--spruce);
+    font-family:var(--mono);font-size:10px;font-weight:600;line-height:1;vertical-align:middle
+  }
+  .info:hover,.info[aria-expanded="true"]{background:var(--spruce);color:#fff}
+  .pop{
+    display:none;position:absolute;z-index:25;left:0;right:0;top:100%;
+    background:#fff;border:1px solid var(--spruce);border-radius:3px;
+    padding:11px 13px;font-size:12.5px;line-height:1.45;color:var(--ink);
+    box-shadow:0 10px 28px -12px rgba(30,42,36,.55)
+  }
+  .pop.show{display:block}
+  .pop p{margin:0 0 8px}
+  .pop p:last-child{margin-bottom:0}
+
+  .num{font-family:var(--mono);font-size:14px;font-weight:500;text-align:right;width:120px;padding:5px 8px;border:1px solid var(--rule);border-radius:2px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+  .num:focus{border-color:var(--spruce)}
+  input[type=range]{width:100%;accent-color:var(--spruce);margin:0}
+
+  .switch{display:flex;align-items:center;gap:9px}
+  .switch input{appearance:none;width:38px;height:21px;border-radius:11px;background:var(--rule);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .switch input:checked{background:var(--spruce)}
+  .switch input:checked::after{transform:translateX(17px)}
+  .switch span{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft)}
+
+  .panel{position:sticky;top:112px}
+  @media (max-width:980px){.panel{position:static}}
+  .rescard{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .rescard h3{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--spruce);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule-2)}
+  .line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:4px 0;font-size:13.5px;align-items:baseline}
+  .line .v{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .line.total{border-top:1px solid var(--ink);margin-top:8px;padding-top:8px;font-weight:600}
+  .line.total .v{font-size:15px}
+  .line.muted{color:var(--ink-soft);font-size:12.5px}
+  .line.zero{display:none}
+  .stat{display:grid;grid-template-columns:1fr auto;gap:10px;padding:5px 0;font-size:13.5px}
+  .stat .v{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+  .callout{border-left:3px solid var(--ochre);background:rgba(180,131,42,.07);padding:10px 12px;font-size:12.5px;color:var(--ink-soft);margin-top:12px;border-radius:0 2px 2px 0}
+
+  footer{margin-top:34px;padding-top:18px;border-top:2px solid var(--ink);font-size:12.5px;color:var(--ink-soft)}
+  footer h4{font-family:var(--display);font-size:14px;margin:0 0 8px;color:var(--ink)}
+  footer ul{margin:0 0 14px;padding-left:18px}
+  footer li{margin-bottom:5px}
+
+  @media print{
+    .balance,.panel{position:static}
+    .masthead .tools{display:none}
+    body{background:#fff}
+    .cols{grid-template-columns:1fr 1fr}
+    .pop{display:none!important}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">Healthy aging through home visitation &middot; Appalachian High Country</p>
+    <h1>SILVER Project Calculator</h1>
+    <p>Set the assumptions for your service area and see what a two-tier SILVER program costs, what it can bill or raise against that cost, and where the funding gap falls. Every figure is editable &mdash; the defaults are planning-level estimates, not quotes. Tap the circled marks for the reasoning behind a figure.</p>
+    <p class="scenario-line"><label for="scenarioName">Scenario name</label>
+      <input type="text" id="scenarioName" placeholder="e.g. Yancey pilot, year one" maxlength="80"></p>
+    <div class="tools">
+      <button class="btn btn-primary" id="saveBtn" type="button">Save this scenario</button>
+      <button class="btn" id="copyBtn" type="button">Copy budget summary</button>
+      <button class="btn" id="printBtn" type="button">Print or save as PDF</button>
+      <button class="btn" id="resetBtn" type="button">Reset to defaults</button>
+    </div>
+    <p class="savednote" id="savedNote"></p>
+  </header>
+
+  <div class="balance" role="status" aria-live="polite">
+    <div class="balance-inner">
+      <div class="bars">
+        <div class="barrow">
+          <span class="barlabel">Funding</span>
+          <div class="track"><div class="fill fill-rev" id="barRev"></div></div>
+          <span class="barval" id="valRev">$0</span>
+        </div>
+        <div class="barrow">
+          <span class="barlabel">Expenses</span>
+          <div class="track"><div class="fill fill-exp" id="barExp"></div><div class="gapmark" id="barGap" style="display:none"></div></div>
+          <span class="barval" id="valExp">$0</span>
+        </div>
+      </div>
+      <div class="netbox">
+        <div class="lbl" id="netLbl">Net position</div>
+        <div class="val" id="netVal">$0</div>
+        <div class="sub" id="netSub">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div id="inputs"></div>
+    <aside class="panel">
+      <div class="rescard"><h3>Program shape</h3><div id="shape"></div></div>
+      <div class="rescard"><h3>Expenses</h3><div id="expenses"></div></div>
+      <div class="rescard"><h3>Funding</h3><div id="revenue"></div><div class="callout" id="inkind"></div></div>
+      <div class="rescard"><h3>Unit costs</h3><div id="units"></div></div>
+      <div class="rescard"><h3>Avoided costs to payers</h3><div id="avoided"></div>
+        <div class="callout">These are savings to Medicare, Medicaid, and families &mdash; not income to the program. Categories overlap (a hip fracture is also a hospitalization), so treat the total as an illustration of scale rather than a sum to bank on.</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <h4>Where the default figures come from</h4>
+    <ul>
+      <li><strong>Caseload benchmarks.</strong> Tier 2 episode length, caseload, and cost per patient follow Oregon's Connected Care for Older Adults: 90 hours of CHW training, 90-day episodes per patient, 12&ndash;15 concurrent patients, 40&ndash;55 episodes per CHW per year, about $1,500 per episode. Tier 1 volunteer caseloads follow the Care Group model, adjusted downward for mountain travel.</li>
+      <li><strong>Medicare Community Health Integration billing.</strong> G0019 covers the first 60 minutes of CHW services in a calendar month and G0022 each additional 30 minutes; national non-facility rates have run roughly $76&ndash;$86 and $32&ndash;$49 respectively across recent fee schedules. Billing requires an initiating visit by the practitioner, general supervision, patient consent, and only one biller per patient per month. Confirm current rates with your MAC and your billing partner.</li>
+      <li><strong>Healthy Opportunities Pilots.</strong> Available only in participating western North Carolina counties and only for eligible Medicaid managed care members; per-member amounts are service-specific and negotiated, so the default is a placeholder.</li>
+      <li><strong>Direct service costs.</strong> Blood pressure cuffs $25&ndash;$40; OTC hearing aids $100&ndash;$300; home safety materials $50&ndash;$300 per home with volunteer installation; CAPABLE about $3,000 per participant; lay-led Tai Chi $100&ndash;$300 per participant per year; Otago $300&ndash;$500; PEARLS $600&ndash;$1,500; home-delivered meals $8&ndash;$10 each.</li>
+      <li><strong>Avoided costs.</strong> Hip fracture first-year cost about $40,000; older-adult hospitalization $15,000&ndash;$25,000; semi-private nursing facility care $8,000&ndash;$9,000 per month in North Carolina. Reduction percentages are user assumptions, not measured effects; the strongest published CHW results are a 30% drop in admissions (Penn IMPaCT) and a 23.8% cut in per-participant Medicaid spending (Arkansas Community Connector).</li>
+      <li><strong>What this tool does not claim.</strong> Avoided costs accrue to payers and families, not to the program. Home visiting at this scale is not self-funding through billing; billing typically offsets a quarter to a third of cost, and the remainder comes from grants, philanthropy, and health-system community benefit.</li>
+    </ul>
+    <p>Planning-level approximations for design work. Verify local wages, county program participation, and current fee schedules before submitting a budget.</p>
+  </footer>
+</div>
+
+<script>
+const FIELDS = [
+  {sec:"Reach and caseload", note:"Who the program covers and how the two tiers divide the work.", items:[
+    {id:"pop",   label:"Older adults (55+) in the service area", type:"int",  val:20000, min:100, max:60000, step:500},
+    {id:"enroll",label:"Share enrolled in SILVER",               type:"pct",  val:15,   min:1,   max:100,   step:1,
+      info:"Enrolled means the volunteer-visited population: everyone counted here receives monthly Tier 1 visits. CHW episodes are a subset carved out of this group by the episode-rate slider below, so nobody receives an episode without being enrolled first. || Enrollment is not a ceiling you enforce \u2014 it is whatever your volunteer supply can carry, so the real question is which 15%. Recommended basis: geographic saturation. Choose whole communities \u2014 a township, a school district, a set of adjoining hollows \u2014 and cover them completely rather than skimming across three counties. This cuts volunteer travel sharply because visitors serve actual neighbors, lets word of mouth work for you, and gives you unserved communities as comparisons, so even a quasi-experimental evaluation can show whether outcomes moved. Add one community a year. || The alternatives trade away something: congregation-based enrollment is simple but misses the unchurched and isolated; risk-targeted enrollment concentrates benefit but would push the episode rate to 25\u201335% and triple CHW cost; clinic-referral gating turns a visitation ministry into a health-system outreach arm and moves the bottleneck to primary care. || Enrollment also builds over two to three years, so 15% is a year-one figure and 30% a year-three ambition."},
+    {id:"volAvail",label:"Volunteers you can realistically recruit", type:"int", val:400, min:0, max:3000, step:25,
+      info:"Recruiting capacity, not the number the enrollment target requires \u2014 the results panel compares the two and names whichever is binding. Congregations in these counties can supply volunteers more readily than cash, but recruitment is still the slowest input to scale and the one that sets how many people the program can reach."},
+    {id:"perHH", label:"Older adults per household",             type:"num",  val:1.4,  min:1,   max:2,     step:.1, help:"About 1.4 for a 55+ program, 1.3 for 65+ only. Couples halve the per-person cost of anything delivered to the home."},
+    {id:"perVol",label:"Elders per volunteer visitor",           type:"int",  val:8,    min:3,   max:20,    step:1,
+      info:"Care Group practice suggests 10\u201315 households, but that assumes village density. In dispersed mountain settlement, 6\u20138 with monthly visits is the realistic base case; 8\u201312 works only with assignments clustered by road or hollow and a core of retired volunteers. Befriending and interfaith caregiver programs typically assign 2\u20135."},
+    {id:"visits",label:"Volunteer visits per elder per month",   type:"num",  val:1,    min:.5,  max:4,     step:.5},
+    {id:"minutes",label:"Minutes per volunteer visit, including travel", type:"int", val:75, min:20, max:180, step:5,
+      info:"A SILVER visit is 45\u201360 minutes in the home \u2014 blood pressure, a screener or two, the checklist, and the conversation that is itself the anti-isolation intervention \u2014 plus round-trip travel, which in these counties runs 20\u201345 minutes unless assignments are tightly clustered. This figure drives the volunteer hour count and the in-kind valuation."},
+    {id:"grpSize",label:"Volunteers per Care Group",             type:"int",  val:12,   min:5,   max:20,    step:1},
+    {id:"grpPerCoord",label:"Care Groups per coordinator FTE",   type:"num",  val:10,   min:1,   max:20,    step:.5,
+      info:"At 12 volunteers per group, 10 groups means one coordinator per 120 volunteers \u2014 a normal span for a volunteer program with monthly group meetings. Richer ratios (4\u20136 groups) suit a launch year or a caseload with heavy clinical escalation, but at regional scale they make the coordinator line larger than the entire CHW payroll."},
+    {id:"attrition",label:"Annual volunteer attrition",          type:"pct",  val:20,   min:0,   max:60,    step:5,
+      info:"Volunteer turnover of 20\u201330% a year is normal in visitation ministries. Recruitment and orientation have to run continuously to hold a caseload steady, so replacements are budgeted alongside the active cadre."},
+    {id:"epRate",label:"Share of enrollees needing a CHW episode each year", type:"pct", val:10, min:0, max:100, step:1,
+      info:"Based on frailty alone, use 12\u201318%. Based on all needs \u2014 falls, ED visits, recent hospitalization, positive depression or food-insecurity screens \u2014 use 30\u201340%. Raising this rate raises CHW staffing and cost proportionally; if the result is unaffordable, show the gap rather than lowering the rate."},
+    {id:"epPerChw",label:"CHW episodes per year (per full-time CHW)", type:"int", val:48, min:20, max:80, step:1, help:"Connected Care benchmark: 12\u201315 concurrent patients, 40\u201355 episodes a year."}
+  ]},
+
+  {sec:"Staffing and overhead", note:"Salaries loaded with benefits and payroll taxes.", items:[
+    {id:"chwSal",  label:"CHW salary, fully loaded",            type:"money", val:55000, min:25000, max:120000, step:1000},
+    {id:"coordSal",label:"Coordinator salary, fully loaded",    type:"money", val:62000, min:25000, max:150000, step:1000, help:"Ideally a faith community nurse supervising the volunteer tier."},
+    {id:"chwMiles",label:"CHW travel per FTE per year",         type:"money", val:6000,  min:0,     max:20000,  step:250, help:"Mountain mileage runs high \u2014 long distances, low speeds."},
+    {id:"xmasOn", label:"Volunteer Christmas gifts",            type:"toggle", val:1},
+    {id:"xmasGift",label:"Christmas gift per visitor",          type:"money", val:50, min:0, max:300, step:5, dep:"xmasOn", help:"Applied to the active cadre at year end, not to mid-year replacements."},
+    {id:"chwTrain",label:"Initial CHW training per hire",       type:"money", val:900,  min:0,     max:6000,  step:50,
+      info:"Out-of-pocket cost only: NC Standardized Core Competency Training tuition and certification ($180\u2013$400 at community colleges such as Haywood), background check and drug screen, CPR and first aid, program-specific materials for STEADI and PHQ-9, and travel to the host college. Wages during training are not counted here because they already sit in the annual salary line; the productivity effect shows up instead as fewer episodes in a CHW's first year."},
+    {id:"volTrain",label:"Volunteer training, identification, and supplies per visitor per year", type:"money", val:150, min:0, max:1000, step:25,
+      info:"Covers the one-day orientation, four hours of monthly Care Group training, paper screeners and checklists, and identification \u2014 a photo badge, lanyard, and vest or shirt, plus a letter of introduction the elder can keep with a number to verify the visitor. Visible identity is the main defense against both suspicion and impersonation. Applied to the active cadre plus the year's replacements."},
+    {id:"suppl",   label:"Screening supplies per enrollee per year", type:"money", val:12, min:0, max:100, step:1, help:"Logs, cuff batteries, printed referral cards."},
+    {id:"indirect",label:"Administrative overhead",             type:"pct",   val:12,    min:0,     max:40,     step:1, help:"Insurance, background checks, accounting, space, phones, data system."}
+  ]},
+
+  {sec:"What the program gives people", note:"Items marked \u201Cper episode\u201D are delivered by a CHW during a 90-day episode, not to every enrollee.", items:[
+    {id:"cuffOn",   label:"Give blood pressure cuffs to keep",  type:"toggle", val:1},
+    {id:"cuffPct",  label:"Share of enrollees receiving a cuff", type:"pct",   val:60, min:0, max:100, step:5, dep:"cuffOn", help:"Anyone with diagnosed hypertension or repeated elevated readings."},
+    {id:"cuffCost", label:"Cost per validated upper-arm cuff",  type:"money",  val:32, min:10, max:120, step:1, dep:"cuffOn"},
+    {id:"cuffCov",  label:"Share supplied by Medicare Advantage OTC allowance or Medicaid", type:"pct", val:25, min:0, max:100, step:5, dep:"cuffOn", help:"Traditional Medicare pays for clinician support of home monitoring but not the device."},
+    {id:"safePct",  label:"Share of homes getting safety materials", type:"pct", val:35, min:0, max:100, step:5, help:"Grab bars, handrails, lighting \u2014 installed by church handyman teams."},
+    {id:"safeCost", label:"Materials per home",                 type:"money",  val:160, min:0, max:800, step:10,
+      info:"Buys three or four items: two grab bars, a handrail, motion-sensor lighting, non-slip strips, or a shower chair. A full package for a STEADI-flagged home runs $250\u2013$300, and a threshold ramp alone can consume the whole budget. Medicare covers none of these, since grab bars and shower chairs are not considered medically necessary equipment \u2014 which is the argument for the program buying them. Materials go from supplier to the installation team, never through a visitor's car."},
+    {id:"hearOn",   label:"Subsidize over-the-counter hearing aids", type:"toggle", val:1},
+    {id:"hearPct",  label:"Share of CHW episodes including hearing aids", type:"pct", val:15, min:0, max:100, step:5, dep:"hearOn", help:"Fitting and follow-up happen during an episode."},
+    {id:"hearCost", label:"Cost per pair",                      type:"money",  val:200, min:50, max:1500, step:25, dep:"hearOn"},
+    {id:"hearChar", label:"Share covered by charitable funds",  type:"pct",    val:50, min:0, max:100, step:5, dep:"hearOn", help:"Lions Clubs and similar sources often cover devices and eyeglasses."},
+    {id:"tcPct",    label:"Share of enrollees joining group balance and strength classes", type:"pct", val:15, min:0, max:100, step:1,
+      info:"Three CDC-recognized programs fit here, and the choice is partly about what people will walk into. Tai Chi for Arthritis and Falls Prevention has the strongest fall-reduction evidence but the name can land badly in a mountain congregation; A Matter of Balance and Stay Active and Independent for Life (SAIL) use ordinary standing and chair exercises and travel better. Whichever you pick, let the class be named locally \u2014 \u201CSteady Feet,\u201D \u201CTuesday Strength\u201D \u2014 and let a familiar person lead it. Costs are similar across all three."},
+    {id:"tcCost",   label:"Balance class cost per participant per year", type:"money", val:180, min:0, max:600, step:10}
+  ]},
+
+  {sec:"Add-on elements", note:"Optional. Each is defensible on its own evidence, but reaches fewer people per dollar than the core.", collapsed:true, items:[
+    {id:"capOn",    label:"CAPABLE packages", type:"toggle", val:0,
+      info:"CAPABLE is a four- to five-month package for one participant: six occupational therapy visits, four nursing visits, and up to $1,300 of handyman repairs and modifications, organized around three functional goals the participant names. It requires a licensed OT and RN, so it runs through a contracted partner rather than program staff, and sites train under Johns Hopkins fidelity requirements. Eligibility is 65 or older, cognitively intact, with difficulty in at least one activity of daily living. Published savings exceed $20,000 in Medicare and $10,000 in Medicaid over two years \u2014 the evidence is strong, but at roughly $3,000 a person it is the most expensive line per participant in the model. Best added in year three with its own funding."},
+    {id:"capPct",   label:"Share of enrollees receiving a CAPABLE package", type:"pct", val:1, min:0, max:20, step:.5, dep:"capOn"},
+    {id:"capCost",  label:"Cost per CAPABLE package",           type:"money",  val:3000, min:500, max:8000, step:100, dep:"capOn"},
+    {id:"otOn",     label:"Otago one-on-one balance program", type:"toggle", val:0,
+      info:"Otago reduced falls by roughly a third among high-risk elders, but it is delivered one-on-one at about $400 a participant \u2014 more than twice the cost per person of a group class reaching six times as many. Turning it off leaves the frailest without a structured exercise program, though those same people are receiving a CHW episode and a home safety assessment, so falls are not going unaddressed. Worth adding once Title III-D funding through the Area Agency on Aging is secured."},
+    {id:"otPct",    label:"Share of CHW episodes including Otago", type:"pct",  val:20, min:0, max:100, step:5, dep:"otOn"},
+    {id:"otCost",   label:"Otago cost per participant",         type:"money",  val:400, min:0, max:1200, step:25, dep:"otOn"},
+    {id:"pearlOn",  label:"PEARLS or PM+ depression care", type:"toggle", val:0,
+      info:"Structured depression care delivered in the home by trained non-clinical staff. Expensive per participant \u2014 roughly $1,000 a person \u2014 so it sits off in the leanest budget, but rural older-male suicide is a specific and serious risk here, and the alternative of referring positive PHQ-9 screens out only works where behavioral health has capacity to receive them. Turn on as soon as funding allows."},
+    {id:"pearlPct", label:"Share of CHW episodes including PEARLS or PM+", type:"pct", val:10, min:0, max:100, step:5, dep:"pearlOn",
+      info:"PEARLS runs six to eight problem-solving sessions and PM+ five, on top of the five or six visits already in a 90-day episode. A quarter of episodes is a full workload; ten percent is a launch-year figure that keeps the capability alive without dominating CHW time."},
+    {id:"pearlCost",label:"Cost per depression-care participant", type:"money", val:900, min:0, max:2500, step:50, dep:"pearlOn"},
+    {id:"pearlCertPct",label:"Share of CHWs certified in PEARLS or PM+", type:"pct", val:50, min:0, max:100, step:10, dep:"pearlOn"},
+    {id:"pearlCertCost",label:"Certification cost per CHW",     type:"money", val:1200, min:0, max:4000, step:100, dep:"pearlOn"},
+    {id:"volMileOn",label:"Reimburse volunteer mileage",        type:"toggle", val:0,
+      info:"Many congregational volunteers will not claim mileage for visiting neighbors, so offering reimbursement on request rather than budgeting it for everyone usually costs far less. It sits off by default for that reason. At regional scale this line can exceed the cost of several service programs combined, so decide it deliberately rather than by default \u2014 and note that volunteers may deduct unreimbursed charitable mileage on their own returns."},
+    {id:"volMiles", label:"Volunteer mileage per visitor per year", type:"money", val:150, min:0, max:2000, step:25, dep:"volMileOn"},
+    {id:"mealOn",   label:"Program pays for home-delivered meals", type:"toggle", val:0,
+      info:"Usually funded through the Area Agency on Aging under the Older Americans Act, or through Healthy Opportunities for eligible Medicaid members. Turn this on only if the program buys meals directly rather than enrolling people in an existing service."},
+    {id:"mealPct",  label:"Share of enrollees receiving meals",  type:"pct",    val:10, min:0, max:100, step:1, dep:"mealOn"},
+    {id:"mealWk",   label:"Meals per person per week",          type:"num",    val:5, min:1, max:21, step:1, dep:"mealOn"},
+    {id:"mealCost", label:"Cost per meal",                      type:"money",  val:9, min:3, max:20, step:.5, dep:"mealOn"}
+  ]},
+
+  {sec:"Funding", note:"Cash coming in. Volunteer time is counted separately as in-kind.", items:[
+    {id:"dualPct",  label:"Share of enrollees dually eligible (Medicare and Medicaid)", type:"pct", val:20, min:0, max:100, step:1, help:"These counties typically run 18\u201325%."},
+    {id:"hopOn",    label:"Healthy Opportunities Pilots reimbursement", type:"toggle", val:0,
+      info:"Avery, Mitchell, and Yancey are all inside the pilot region, served by Impact Health under Dogwood Health Trust. The program is nonetheless suspended: the General Assembly did not fund it after July 1, 2025, and both new authorizations and existing services stopped on that date. It defaults to off for that reason. || CMS has authorized the pilots through December 2029 and waiver renewal negotiations continue, including a request for statewide expansion, so this line may become real again \u2014 turn it on only after confirming services have resumed. || The evaluation is worth citing regardless: the Sheps Center found the pilots cut health care costs by about $164 per member per month, with fewer emergency visits and hospital stays and more primary care."},
+    {id:"hopPct",   label:"Share of duals enrolled in pilot services", type:"pct", val:30, min:0, max:100, step:5, dep:"hopOn", help:"Pilot enrollment ran slower than eligibility suggested."},
+    {id:"hopRate",  label:"Pilot reimbursement per enrolled member per year", type:"money", val:1000, min:0, max:6000, step:100, dep:"hopOn",
+      info:"A placeholder. When operating, Healthy Opportunities paid fee-for-service against a defined menu \u2014 food boxes, transportation, housing remediation \u2014 at rates negotiated with the regional network lead, and only for eligible Medicaid managed care members with co-occurring physical or behavioral and social needs. Social need alone never qualified anyone. Confirm both that services have resumed and the current fee schedule before treating this as income."},
+    {id:"chiOn",    label:"Bill Medicare Community Health Integration", type:"toggle", val:1,
+      info:"CHI pays for CHW services only, so it is billed against CHW episodes rather than the whole enrolled caseload. Each patient needs an initiating visit by the billing practitioner, documented social need, consent, and general supervision, and only one practitioner may bill per patient per month. In Health Professional Shortage Area counties the initiating-visit requirement is the practical bottleneck."},
+    {id:"chiPct",   label:"Share of CHW episodes billable", type:"pct", val:40, min:0, max:100, step:5,dep:"chiOn",
+      info:"Limited by consent, the initiating-visit requirement, documented social need, and the one-biller-per-month rule. Forty percent assumes a willing primary care partner; without one, this line goes to zero."},
+    {id:"chiMonths",label:"Billable months per episode", type:"num", val:3, min:0, max:12, step:1, dep:"chiOn", help:"A 90-day episode spans about three calendar months."},
+    {id:"g19",      label:"G0019 rate (first 60 minutes per month)", type:"money", val:80, min:0, max:200, step:1, dep:"chiOn"},
+    {id:"addonPct", label:"Share of billed months with an add-on 30 minutes", type:"pct", val:40, min:0, max:100, step:5, dep:"chiOn"},
+    {id:"g22",      label:"G0022 rate (each additional 30 minutes)", type:"money", val:45, min:0, max:200, step:1, dep:"chiOn"},
+    {id:"grants",   label:"Grants per year",                    type:"money", val:750000, min:0, max:6000000, step:50000,
+      info:"At regional scale this is the load-bearing line, and it represents money that must be raised rather than money in hand. The first call for western North Carolina is Dogwood Health Trust, endowed from the Mission Health sale specifically to fund health in this region, alongside the federal Rural Health Transformation Program, the Appalachian Regional Commission, hospital community benefit obligations, and denominational funds. Billing and pilot reimbursement together rarely cover more than a third of a program this size."},
+    {id:"aaa",      label:"Area Agency on Aging contracts per year", type:"money", val:15000, min:0, max:500000, step:2500, help:"Older Americans Act Title III-D funds evidence-based health promotion such as Tai Chi and Otago."},
+    {id:"church",   label:"Congregational giving per year",     type:"money", val:8000, min:0, max:1000000, step:1000,
+      info:"These counties hold roughly 150\u2013200 congregations, most with 40\u2013100 in worship and annual budgets of $60,000\u2013$200,000, whose missions lines are already committed. Realistic cash is $500\u2013$1,000 a year from each participating church, or a founding-partner gift of $1,000\u2013$2,500 from a few larger ones \u2014 so $8,000 assumes about a dozen churches giving modestly. What congregations really contribute is volunteers, fellowship hall space, handyman labor, rides, and trust; the first of those shows up in the in-kind line below, and the rest appear as costs you never incur rather than as income. Denominational mission funds and special offerings are the paths to more."},
+    {id:"other",    label:"Other cash income per year",         type:"money", val:0, min:0, max:1000000, step:2500},
+    {id:"volValue", label:"Value of a volunteer hour (for in-kind reporting)", type:"money", val:34, min:0, max:100, step:1, help:"Most funders accept volunteer time as match but not as revenue."}
+  ]},
+
+  {sec:"Avoided costs", note:"What the program prevents, valued at what those events cost payers.", items:[
+    {id:"hospRate", label:"Hospitalizations per 100 enrollees per year, without the program", type:"num", val:20, min:0, max:100, step:1},
+    {id:"hospRed",  label:"Reduction attributed to the program", type:"pct", val:15, min:0, max:50, step:1,
+      info:"Penn's IMPaCT randomized trial found 30% fewer admissions. Fifteen percent is deliberately conservative for a mixed volunteer and CHW model where most enrollees receive light-touch visitation rather than an intensive episode."},
+    {id:"hospCost", label:"Cost per hospitalization",           type:"money", val:18000, min:2000, max:60000, step:1000},
+    {id:"hipRate",  label:"Hip fractures per 1,000 enrollees per year", type:"num", val:10, min:0, max:60, step:1},
+    {id:"hipRed",   label:"Reduction attributed to the program", type:"pct", val:20, min:0, max:60, step:1},
+    {id:"hipCost",  label:"First-year cost per hip fracture",   type:"money", val:40000, min:5000, max:120000, step:2500},
+    {id:"nhMonths", label:"Nursing facility months deferred per 100 enrollees per year", type:"num", val:6, min:0, max:60, step:1, help:"Meals, home safety, and benefits enrollment all delay low-need placements."},
+    {id:"nhCost",   label:"Cost per nursing facility month",    type:"money", val:8500, min:2000, max:20000, step:250}
+  ]}
+];
+
+const DEFAULTS = {};
+FIELDS.forEach(s => s.items.forEach(f => DEFAULTS[f.id] = f.val));
+
+/* A saved scenario file injects window.__SILVER_SAVED ahead of this script.
+   Its values become the file's own defaults, so Reset returns to them. */
+const SAVED = (typeof window !== "undefined" && window.__SILVER_SAVED) || null;
+if (SAVED && SAVED.values) {
+  FIELDS.forEach(s => s.items.forEach(f => {
+    if (SAVED.values[f.id] !== undefined) { f.val = SAVED.values[f.id]; DEFAULTS[f.id] = SAVED.values[f.id]; }
+  }));
+}
+let V = Object.assign({}, DEFAULTS);
+
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const num = (n,d=0) => n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => s.replace(/"/g,"&quot;");
+
+/* ---------- build the form ---------- */
+const host = document.getElementById("inputs");
+FIELDS.forEach((sec) => {
+  const d = document.createElement("details");
+  d.className = "card";
+  d.open = !sec.collapsed;
+  d.innerHTML = '<summary><h2>' + sec.sec + '</h2><span class="cardnote">' + sec.note + '</span></summary>';
+  const box = document.createElement("div");
+  box.className = "fields";
+
+  sec.items.forEach(f => {
+    const w = document.createElement("div");
+    w.className = "field";
+    if (f.dep) w.dataset.dep = f.dep;
+
+    const infoBtn = f.info
+      ? '<button class="info" type="button" data-pop="' + f.id + '_pop" aria-expanded="false" aria-label="More about ' + esc(f.label) + '">i</button>'
+      : '';
+    const popDiv = f.info ? '<div class="pop" id="' + f.id + '_pop" role="note">' + f.info.split("||").map(p => "<p>" + p.trim() + "</p>").join("") + '</div>' : '';
+
+    if (f.type === "toggle") {
+      w.innerHTML =
+        '<div class="top"><label for="' + f.id + '">' + f.label + infoBtn + '</label>' +
+        '<span class="switch"><input type="checkbox" id="' + f.id + '"' + (f.val ? " checked" : "") + '>' +
+        '<span id="' + f.id + '_t">' + (f.val ? "On" : "Off") + '</span></span></div>' +
+        (f.help ? '<div class="help">' + f.help + '</div>' : '') + popDiv;
+    } else {
+      w.innerHTML =
+        '<div class="top"><label for="' + f.id + '">' + f.label + infoBtn + '</label>' +
+        '<span><input class="num" type="number" id="' + f.id + '" value="' + f.val + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '">' +
+        (f.type === "pct" ? '<span style="font-family:var(--mono);font-size:13px;margin-left:4px">%</span>' : '') + '</span></div>' +
+        '<input type="range" id="' + f.id + '_r" value="' + f.val + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + esc(f.label) + ' slider">' +
+        (f.help ? '<div class="help">' + f.help + '</div>' : '') + popDiv;
+    }
+    box.appendChild(w);
+  });
+
+  d.appendChild(box);
+  host.appendChild(d);
+});
+
+/* ---------- popovers ---------- */
+function closePops(except) {
+  document.querySelectorAll(".pop.show").forEach(p => {
+    if (p.id !== except) {
+      p.classList.remove("show");
+      const b = document.querySelector('.info[data-pop="' + p.id + '"]');
+      if (b) b.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+document.querySelectorAll(".info").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const pop = document.getElementById(btn.dataset.pop);
+    const open = pop.classList.contains("show");
+    closePops();
+    if (!open) { pop.classList.add("show"); btn.setAttribute("aria-expanded", "true"); }
+  });
+});
+document.addEventListener("click", () => closePops());
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePops(); });
+
+/* ---------- wire the inputs ---------- */
+FIELDS.forEach(s => s.items.forEach(f => {
+  const el = document.getElementById(f.id);
+  if (f.type === "toggle") {
+    el.addEventListener("change", () => {
+      V[f.id] = el.checked ? 1 : 0;
+      document.getElementById(f.id + "_t").textContent = el.checked ? "On" : "Off";
+      compute();
+    });
+  } else {
+    const r = document.getElementById(f.id + "_r");
+    const sync = (src, other) => {
+      let n = parseFloat(src.value);
+      if (isNaN(n)) return;
+      n = Math.min(f.max, Math.max(f.min, n));
+      V[f.id] = n; other.value = n; compute();
+    };
+    el.addEventListener("input", () => sync(el, r));
+    r.addEventListener("input", () => sync(r, el));
+  }
+}));
+
+/* ---------- the model ---------- */
+function model() {
+  const enrolled = Math.round(V.pop * V.enroll / 100);
+  const households = enrolled / V.perHH;
+  const volunteers = enrolled > 0 ? Math.ceil(enrolled / V.perVol) : 0;
+  const recruits = Math.round(volunteers * V.attrition / 100);
+  const groups = volunteers > 0 ? Math.ceil(volunteers / V.grpSize) : 0;
+  const coordFTE = groups > 0 ? Math.max(0.5, Math.round((groups / V.grpPerCoord) * 10) / 10) : 0;
+  const episodes = Math.round(enrolled * V.epRate / 100);
+  const chwFTE = episodes > 0 ? Math.round((episodes / V.epPerChw) * 100) / 100 : 0;
+
+  const hoursPerVolMonth = (V.perVol * V.visits * V.minutes / 60) + 4;
+  const volHours = volunteers * hoursPerVolMonth * 12;
+
+  const volMileage = V.volMileOn ? volunteers * V.volMiles : 0;
+  const personnel = chwFTE * V.chwSal + coordFTE * V.coordSal;
+  const travel = chwFTE * V.chwMiles + volMileage;
+  const gifts = V.xmasOn ? volunteers * V.xmasGift : 0;
+  const chwCert = V.pearlOn ? chwFTE * (V.pearlCertPct/100) * V.pearlCertCost : 0;
+  const training = chwFTE * V.chwTrain + chwCert + (volunteers + recruits) * V.volTrain;
+  const supplies = enrolled * V.suppl;
+
+  const cuffs   = V.cuffOn ? enrolled * (V.cuffPct/100) * V.cuffCost * (1 - V.cuffCov/100) : 0;
+  const safety  = households * (V.safePct/100) * V.safeCost;
+  const hearing = V.hearOn ? episodes * (V.hearPct/100) * V.hearCost * (1 - V.hearChar/100) : 0;
+  const taichi  = enrolled * (V.tcPct/100) * V.tcCost;
+  const capable = V.capOn   ? enrolled * (V.capPct/100) * V.capCost : 0;
+  const otago   = V.otOn    ? episodes * (V.otPct/100) * V.otCost : 0;
+  const pearls  = V.pearlOn ? episodes * (V.pearlPct/100) * V.pearlCost : 0;
+  const meals   = V.mealOn  ? enrolled * (V.mealPct/100) * V.mealWk * 52 * V.mealCost : 0;
+  const services = cuffs + safety + capable + hearing + taichi + otago + pearls + meals;
+  const addons = capable + otago + pearls + chwCert + meals + volMileage;
+
+  const direct = personnel + travel + gifts + training + supplies + services;
+  const overhead = direct * V.indirect / 100;
+  const expenses = direct + overhead;
+
+  const duals = enrolled * V.dualPct / 100;
+  const hop = V.hopOn ? duals * (V.hopPct/100) * V.hopRate : 0;
+  const chiEpisodes = V.chiOn ? episodes * (V.chiPct/100) : 0;
+  const chi = chiEpisodes * V.chiMonths * (V.g19 + (V.addonPct/100) * V.g22);
+  const revenue = hop + chi + V.grants + V.aaa + V.church + V.other;
+  const inkind = volHours * V.volValue;
+
+  const hospAverted = enrolled * (V.hospRate/100) * (V.hospRed/100);
+  const hipAverted  = enrolled * (V.hipRate/1000) * (V.hipRed/100);
+  const nhMonths    = enrolled * (V.nhMonths/100);
+  const avoided = hospAverted * V.hospCost + hipAverted * V.hipCost + nhMonths * V.nhCost;
+
+  const volCeiling = V.volAvail * V.perVol;
+  const volShort = Math.max(0, volunteers - V.volAvail);
+  let binding, bindingNote;
+  if (enrolled > volCeiling) {
+    binding = "Volunteer recruitment";
+    bindingNote = "Reaching " + Math.round(enrolled).toLocaleString("en-US") + " people needs " +
+      volunteers.toLocaleString("en-US") + " visitors; you expect " + V.volAvail.toLocaleString("en-US") +
+      ". Recruit " + volShort.toLocaleString("en-US") + " more, or serve " +
+      Math.round(volCeiling).toLocaleString("en-US") + ".";
+  } else if (enrolled >= V.pop) {
+    binding = "Population";
+    bindingNote = "Everyone 55+ in the service area is enrolled. Growth now means widening the area.";
+  } else {
+    binding = "Enrollment target";
+    bindingNote = "Your volunteers could carry " + Math.round(volCeiling).toLocaleString("en-US") +
+      " people \u2014 " + Math.round(Math.min(100, volCeiling / V.pop * 100)) + "% of the 55+ population.";
+  }
+
+  return {enrolled, households, volunteers, recruits, groups, coordFTE, episodes, chwFTE,
+    volCeiling, volShort, binding, bindingNote,
+    volHours, hoursPerVolMonth, personnel, travel, volMileage, gifts, training, supplies,
+    cuffs, safety, capable, hearing, taichi, otago, pearls, meals, services, addons,
+    direct, overhead, expenses, duals, hop, chi, chiEpisodes, revenue, inkind,
+    hospAverted, hipAverted, nhMonths, avoided};
+}
+
+const line = (label, value, cls) =>
+  '<div class="line ' + (cls||"") + '"><span>' + label + '</span><span class="v">' + value + '</span></div>';
+
+function compute() {
+  document.querySelectorAll(".field[data-dep]").forEach(el => el.classList.toggle("off", !V[el.dataset.dep]));
+
+  const m = model();
+  const max = Math.max(m.revenue, m.expenses, 1);
+  document.getElementById("barRev").style.width = (m.revenue / max * 100) + "%";
+  document.getElementById("barExp").style.width = (m.expenses / max * 100) + "%";
+  document.getElementById("valRev").textContent = money(m.revenue);
+  document.getElementById("valExp").textContent = money(m.expenses);
+
+  const gap = document.getElementById("barGap");
+  if (m.expenses > m.revenue) {
+    gap.style.display = "block";
+    gap.style.left = (m.revenue / max * 100) + "%";
+    gap.style.width = ((m.expenses - m.revenue) / max * 100) + "%";
+  } else gap.style.display = "none";
+
+  const net = m.revenue - m.expenses;
+  const nv = document.getElementById("netVal");
+  nv.textContent = (net < 0 ? "\u2212" : "") + money(Math.abs(net));
+  nv.className = "val " + (net < 0 ? "neg" : "pos");
+  document.getElementById("netLbl").textContent = net < 0 ? "Funding gap" : "Surplus";
+  document.getElementById("netSub").textContent = m.enrolled > 0
+    ? money(Math.abs(net) / m.enrolled) + " per enrolled elder" : "\u00A0";
+
+  document.getElementById("shape").innerHTML =
+    line("Enrolled older adults", num(m.enrolled)) +
+    line("Households reached", num(m.households)) +
+    line("Volunteer visitors", num(m.volunteers)) +
+    line("Volunteers to recruit each year", num(m.recruits)) +
+    line("Care Groups", num(m.groups)) +
+    line("Coordinator FTE", num(m.coordFTE, 1)) +
+    line("CHW FTE", num(m.chwFTE, 2)) +
+    line("CHW episodes per year", num(m.episodes)) +
+    line("Hours per volunteer per month", num(m.hoursPerVolMonth, 1), "muted") +
+    line("Volunteer hours per year", num(Math.round(m.volHours)), "muted") +
+    '<div class="callout" style="margin-top:10px"><strong>Binding constraint: ' + m.binding +
+    '.</strong> ' + m.bindingNote + '</div>';
+
+  document.getElementById("expenses").innerHTML =
+    line("Salaries", money(m.personnel)) +
+    line("Travel", money(m.travel)) +
+    line("Volunteer Christmas gifts", money(m.gifts), m.gifts ? "" : "zero") +
+    line("Training and certification", money(m.training)) +
+    line("Screening supplies", money(m.supplies)) +
+    line("Blood pressure cuffs", money(m.cuffs), m.cuffs ? "" : "zero") +
+    line("Home safety materials", money(m.safety), m.safety ? "" : "zero") +
+    line("Hearing aids", money(m.hearing), m.hearing ? "" : "zero") +
+    line("Balance and strength classes", money(m.taichi), m.taichi ? "" : "zero") +
+    line("CAPABLE packages", money(m.capable), m.capable ? "" : "zero") +
+    line("Otago program", money(m.otago), m.otago ? "" : "zero") +
+    line("PEARLS or PM+", money(m.pearls), m.pearls ? "" : "zero") +
+    line("Home-delivered meals", money(m.meals), m.meals ? "" : "zero") +
+    line("Administrative overhead", money(m.overhead)) +
+    line("Total expenses", money(m.expenses), "total") +
+    line("Of which add-on elements", money(m.addons * (1 + V.indirect/100)), "muted");
+
+  document.getElementById("revenue").innerHTML =
+    line("Healthy Opportunities Pilots", money(m.hop), m.hop ? "" : "zero") +
+    line("Medicare CHI billing", money(m.chi), m.chi ? "" : "zero") +
+    line("Grants", money(V.grants), V.grants ? "" : "zero") +
+    line("Area Agency on Aging", money(V.aaa), V.aaa ? "" : "zero") +
+    line("Congregational giving", money(V.church), V.church ? "" : "zero") +
+    line("Other cash income", money(V.other), V.other ? "" : "zero") +
+    line("Total funding", money(m.revenue), "total") +
+    line("Billing as share of expenses", (m.expenses ? Math.round((m.hop + m.chi) / m.expenses * 100) : 0) + "%", "muted");
+
+  document.getElementById("inkind").innerHTML =
+    "<strong>" + money(m.inkind) + "</strong> in volunteer time (" + num(Math.round(m.volHours)) +
+    " hours). Countable as match by most funders, but not cash \u2014 the gap above still has to be closed with money.";
+
+  const staffingOnly = (m.personnel + m.travel + m.gifts + m.training + m.supplies) * (1 + V.indirect/100);
+  document.getElementById("units").innerHTML =
+    '<div class="stat"><span>Cost per enrolled elder, all in</span><span class="v">' + money(m.enrolled ? m.expenses / m.enrolled : 0) + '</span></div>' +
+    '<div class="stat"><span>Cost per elder, staffing only</span><span class="v">' + money(m.enrolled ? staffingOnly / m.enrolled : 0) + '</span></div>' +
+    '<div class="stat"><span>Cost per household, all in</span><span class="v">' + money(m.households ? m.expenses / m.households : 0) + '</span></div>' +
+    '<div class="stat"><span>Staff cost per CHW episode</span><span class="v">' + money(m.episodes ? (m.personnel + m.travel) / m.episodes : 0) + '</span></div>' +
+    '<div class="stat"><span>Cost per volunteer visit</span><span class="v">' + money(m.enrolled && V.visits ? m.expenses / (m.enrolled * V.visits * 12) : 0) + '</span></div>' +
+    '<div class="callout">Staffing only covers people, travel, gifts, training, supplies, and overhead \u2014 the comparable figure when a partner funds meals, classes, and devices separately.</div>';
+
+  const ratio = m.expenses ? m.avoided / m.expenses : 0;
+  document.getElementById("avoided").innerHTML =
+    line("Hospitalizations averted", num(m.hospAverted, 1)) +
+    line("Hip fractures averted", num(m.hipAverted, 1)) +
+    line("Nursing facility months deferred", num(m.nhMonths, 1)) +
+    line("Value of avoided costs", money(m.avoided), "total") +
+    '<div class="stat" style="margin-top:6px"><span>Avoided cost per program dollar</span><span class="v">$' + (Math.round(ratio*100)/100).toFixed(2) + '</span></div>';
+}
+
+/* ---------- buttons ---------- */
+/* ---------- scenario name and saving ---------- */
+const nameEl = document.getElementById("scenarioName");
+const savedNote = document.getElementById("savedNote");
+if (SAVED && SAVED.name) nameEl.value = SAVED.name;
+if (SAVED) {
+  savedNote.textContent = SAVED.name
+    ? "Opened from a saved scenario: " + SAVED.name + ". Every figure is still adjustable, and Reset returns to these saved values."
+    : "Opened from a saved scenario. Every figure is still adjustable, and Reset returns to these saved values.";
+  savedNote.classList.add("show");
+  document.getElementById("resetBtn").textContent = "Reset to saved values";
+}
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const btn = document.getElementById("saveBtn");
+  const name = (nameEl.value || "").trim();
+  try {
+    closePops();
+    const doc = new DOMParser().parseFromString(
+      "<!DOCTYPE html>" + document.documentElement.outerHTML, "text/html");
+
+    // The form and results rebuild themselves on load, so ship the file empty.
+    doc.getElementById("inputs").innerHTML = "";
+    ["shape","expenses","revenue","units","avoided","inkind"].forEach(id => {
+      const el = doc.getElementById(id); if (el) el.innerHTML = "";
+    });
+    const note = doc.getElementById("savedNote");
+    if (note) { note.className = "savednote"; note.textContent = ""; }
+    const nm = doc.getElementById("scenarioName");
+    if (nm) nm.setAttribute("value", name);
+    const stale = doc.getElementById("savedState");
+    if (stale) stale.remove();
+
+    const s = doc.createElement("script");
+    s.id = "savedState";
+    s.textContent = "window.__SILVER_SAVED=" +
+      JSON.stringify({values: V, name: name, savedOn: new Date().toISOString().slice(0,10)}) + ";";
+    doc.head.appendChild(s);
+
+    const slug = (name || "scenario").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+    const blob = new Blob(["<!DOCTYPE html>\n" + doc.documentElement.outerHTML], {type: "text/html"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "silver-calculator-" + (slug || "scenario") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+    savedNote.textContent = "Saved as " + a.download + ". Email that file to anyone \u2014 it opens in a browser with these figures already set, and they can keep adjusting.";
+    savedNote.classList.add("show");
+    btn.textContent = "Saved";
+    setTimeout(() => { btn.textContent = "Save this scenario"; }, 2200);
+  } catch (e) {
+    savedNote.textContent = "Could not save the file in this browser. Use Print or save as PDF instead, or copy the budget summary.";
+    savedNote.classList.add("show");
+  }
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  V = Object.assign({}, DEFAULTS);
+  FIELDS.forEach(s => s.items.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (f.type === "toggle") {
+      el.checked = !!f.val;
+      document.getElementById(f.id + "_t").textContent = f.val ? "On" : "Off";
+    } else {
+      el.value = f.val;
+      document.getElementById(f.id + "_r").value = f.val;
+    }
+  }));
+  compute();
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const m = model();
+  const rows = [
+    "SILVER PROJECT CALCULATOR \u2014 BUDGET SUMMARY",
+    (nameEl.value.trim() ? "Scenario: " + nameEl.value.trim() : ""), "",
+    "PROGRAM SHAPE",
+    "Enrolled older adults: " + num(m.enrolled),
+    "Households reached: " + num(m.households),
+    "Volunteer visitors: " + num(m.volunteers) + " in " + num(m.groups) + " Care Groups",
+    "Volunteers to recruit each year: " + num(m.recruits),
+    "Hours per volunteer per month: " + num(m.hoursPerVolMonth,1),
+    "Coordinator FTE: " + num(m.coordFTE,1),
+    "CHW FTE: " + num(m.chwFTE,2) + " covering " + num(m.episodes) + " episodes/year",
+    "Binding constraint: " + m.binding + " \u2014 " + m.bindingNote, "",
+    "EXPENSES",
+    "Salaries: " + money(m.personnel),
+    "Travel: " + money(m.travel),
+    "Volunteer Christmas gifts: " + money(m.gifts),
+    "Training and certification: " + money(m.training),
+    "Screening supplies: " + money(m.supplies),
+    "Direct services to participants: " + money(m.services),
+    "Administrative overhead: " + money(m.overhead),
+    "TOTAL EXPENSES: " + money(m.expenses),
+    "Of which add-on elements: " + money(m.addons * (1 + V.indirect/100)), "",
+    "FUNDING",
+    "Healthy Opportunities Pilots: " + money(m.hop),
+    "Medicare CHI billing: " + money(m.chi) + " (" + num(Math.round(m.chiEpisodes)) + " billable episodes)",
+    "Grants: " + money(V.grants),
+    "Area Agency on Aging: " + money(V.aaa),
+    "Congregational giving: " + money(V.church),
+    "Other cash income: " + money(V.other),
+    "TOTAL FUNDING: " + money(m.revenue), "",
+    (m.revenue - m.expenses < 0 ? "FUNDING GAP: " : "SURPLUS: ") + money(Math.abs(m.revenue - m.expenses)),
+    "Volunteer time (in-kind, not cash): " + money(m.inkind), "",
+    "UNIT COSTS",
+    "Cost per enrolled elder: " + money(m.enrolled ? m.expenses/m.enrolled : 0),
+    "Cost per household: " + money(m.households ? m.expenses/m.households : 0), "",
+    "AVOIDED COSTS TO PAYERS (illustrative, categories overlap, not program income)",
+    "Hospitalizations averted: " + num(m.hospAverted,1),
+    "Hip fractures averted: " + num(m.hipAverted,1),
+    "Nursing facility months deferred: " + num(m.nhMonths,1),
+    "Value of avoided costs: " + money(m.avoided),
+    "Avoided cost per program dollar: $" + (m.expenses ? (m.avoided/m.expenses).toFixed(2) : "0.00"), "",
+    "Planning-level estimates. Verify wages, county program participation, and current fee schedules."
+  ].join("\n");
+
+  const btn = document.getElementById("copyBtn");
+  try {
+    await navigator.clipboard.writeText(rows);
+    btn.textContent = "Copied";
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = rows; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); btn.textContent = "Copied"; }
+    catch (e2) { btn.textContent = "Copy failed \u2014 select and copy manually"; }
+    ta.remove();
+  }
+  setTimeout(() => { btn.textContent = "Copy budget summary"; }, 2200);
+});
+
+compute();
+</script>

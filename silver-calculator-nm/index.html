@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SILVER Project Calculator: New Mexico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#EEF0EA; --paper-2:#F7F8F4; --ink:#1E2A24; --ink-soft:#4A5A52;
+    --spruce:#2F5D50; --slate:#46607A; --ochre:#B4832A; --brick:#9C3B2E;
+    --rule:#C9CFC4; --rule-2:#DDE1D8;
+    --shadow:0 1px 0 rgba(30,42,36,.06), 0 8px 24px -18px rgba(30,42,36,.5);
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    --body:"Public Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --display:"Bitter",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 72px}
+
+  .masthead{padding:34px 0 20px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--spruce);margin:0 0 10px}
+  .masthead h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.04;margin:0;letter-spacing:-.015em}
+  .masthead p{margin:10px 0 0;max-width:66ch;color:var(--ink-soft)}
+  .masthead .tools{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+  .scenario-line{margin:16px 0 0!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .scenario-line label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--spruce)}
+  .scenario-line input{
+    font-family:var(--body);font-size:14px;padding:6px 10px;min-width:280px;flex:1;max-width:420px;
+    border:1px solid var(--rule);border-radius:2px;background:#fff;color:var(--ink)
+  }
+  .scenario-line input:focus{border-color:var(--spruce)}
+  .savednote{
+    margin:12px 0 0;padding:10px 13px;border-left:3px solid var(--spruce);
+    background:rgba(47,93,80,.08);font-size:13px;color:var(--ink);border-radius:0 2px 2px 0;display:none
+  }
+  .savednote.show{display:block}
+
+  button{font-family:var(--body);font-size:13.5px;cursor:pointer}
+  .btn{background:var(--paper-2);border:1px solid var(--rule);color:var(--ink);padding:7px 13px;border-radius:2px;font-weight:500}
+  .btn:hover{border-color:var(--spruce);color:var(--spruce)}
+  .btn-primary{background:var(--spruce);border-color:var(--spruce);color:#fff}
+  .btn-primary:hover{background:#26493F;color:#fff}
+  :focus-visible{outline:2px solid var(--ochre);outline-offset:2px}
+
+  .balance{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule);padding:14px 0 12px;margin-bottom:26px}
+  .balance-inner{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+  .bars{display:grid;gap:7px;min-width:0}
+  .barrow{display:grid;grid-template-columns:92px 1fr 128px;gap:12px;align-items:center}
+  .barlabel{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .track{height:16px;background:var(--rule-2);border-radius:1px;overflow:hidden;position:relative}
+  .fill{height:100%;width:0;transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .fill-rev{background:var(--spruce)}
+  .fill-exp{background:var(--slate)}
+  .gapmark{position:absolute;top:0;bottom:0;background-image:repeating-linear-gradient(135deg,var(--brick) 0 2px,transparent 2px 6px);opacity:.85}
+  .barval{font-family:var(--mono);font-size:13.5px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+  .netbox{text-align:right;border-left:1px solid var(--rule);padding-left:22px}
+  .netbox .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .netbox .val{font-family:var(--mono);font-size:clamp(20px,2.6vw,28px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+  .val.pos{color:var(--spruce)}
+  .val.neg{color:var(--brick)}
+  .netbox .sub{font-size:12px;color:var(--ink-soft);margin-top:1px}
+
+  .cols{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+  @media (max-width:980px){.cols{grid-template-columns:1fr}}
+
+  .card{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card > summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:baseline;border-bottom:1px solid transparent}
+  .card[open] > summary{border-bottom-color:var(--rule-2)}
+  .card > summary::-webkit-details-marker{display:none}
+  .card > summary::before{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--spruce);border-bottom:2px solid var(--spruce);transform:rotate(-45deg);transition:transform .2s;position:relative;top:-2px}
+  .card[open] > summary::before{transform:rotate(45deg)}
+  .card h2{font-family:var(--display);font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em}
+  .card .cardnote{font-size:12.5px;color:var(--ink-soft);margin-left:auto;text-align:right;max-width:44ch}
+  .fields{padding:6px 16px 16px}
+
+  .field{padding:11px 0;border-bottom:1px dotted var(--rule);display:grid;gap:7px;position:relative}
+  .field:last-child{border-bottom:0}
+  .field .top{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:baseline}
+  .field label{font-weight:500;font-size:14px}
+  .field .help{font-size:12.5px;color:var(--ink-soft);grid-column:1/-1;margin-top:-3px}
+  .field.off{opacity:.42;pointer-events:none}
+
+  .info{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:16px;height:16px;margin-left:6px;padding:0;flex:none;
+    border:1px solid var(--spruce);border-radius:50%;background:transparent;color:var(--spruce);
+    font-family:var(--mono);font-size:10px;font-weight:600;line-height:1;vertical-align:middle
+  }
+  .info:hover,.info[aria-expanded="true"]{background:var(--spruce);color:#fff}
+  .pop{
+    display:none;position:absolute;z-index:25;left:0;right:0;top:100%;
+    background:#fff;border:1px solid var(--spruce);border-radius:3px;
+    padding:11px 13px;font-size:12.5px;line-height:1.45;color:var(--ink);
+    box-shadow:0 10px 28px -12px rgba(30,42,36,.55)
+  }
+  .pop.show{display:block}
+  .pop p{margin:0 0 8px}
+  .pop p:last-child{margin-bottom:0}
+
+  .num{font-family:var(--mono);font-size:14px;font-weight:500;text-align:right;width:120px;padding:5px 8px;border:1px solid var(--rule);border-radius:2px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+  .num:focus{border-color:var(--spruce)}
+  input[type=range]{width:100%;accent-color:var(--spruce);margin:0}
+
+  .switch{display:flex;align-items:center;gap:9px}
+  .switch input{appearance:none;width:38px;height:21px;border-radius:11px;background:var(--rule);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .switch input:checked{background:var(--spruce)}
+  .switch input:checked::after{transform:translateX(17px)}
+  .switch span{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft)}
+
+  .panel{position:sticky;top:112px}
+  @media (max-width:980px){.panel{position:static}}
+  .rescard{background:var(--paper-2);border:1px solid var(--rule);border-radius:3px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .rescard h3{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--spruce);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule-2)}
+  .line{display:grid;grid-template-columns:1fr auto;gap:12px;padding:4px 0;font-size:13.5px;align-items:baseline}
+  .line .v{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .line.total{border-top:1px solid var(--ink);margin-top:8px;padding-top:8px;font-weight:600}
+  .line.total .v{font-size:15px}
+  .line.muted{color:var(--ink-soft);font-size:12.5px}
+  .line.zero{display:none}
+  .stat{display:grid;grid-template-columns:1fr auto;gap:10px;padding:5px 0;font-size:13.5px}
+  .stat .v{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+  .callout{border-left:3px solid var(--ochre);background:rgba(180,131,42,.07);padding:10px 12px;font-size:12.5px;color:var(--ink-soft);margin-top:12px;border-radius:0 2px 2px 0}
+
+  footer{margin-top:34px;padding-top:18px;border-top:2px solid var(--ink);font-size:12.5px;color:var(--ink-soft)}
+  footer h4{font-family:var(--display);font-size:14px;margin:0 0 8px;color:var(--ink)}
+  footer ul{margin:0 0 14px;padding-left:18px}
+  footer li{margin-bottom:5px}
+  footer a{color:var(--spruce)}
+
+  @media print{
+    .balance,.panel{position:static}
+    .masthead .tools{display:none}
+    body{background:#fff}
+    .cols{grid-template-columns:1fr 1fr}
+    .pop{display:none!important}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">Healthy aging through home visitation &middot; Rural New Mexico</p>
+    <h1>SILVER Project Calculator: New Mexico</h1>
+    <p>SILVER is a home visiting program for adults 60 and older, organized around six groups of low-cost interventions: Screening for hypertension and diabetes, Immunization, Lifestyle risk reduction, Vision and hearing, Environment safety, and Resources and relationships. Volunteers from a local host institution (a senior center, parish or congregation, chapter house, or community center) visit about eight older neighbors each month. Certified community health workers, promotoras, and tribal Community Health Representatives give 90-day episodes of intensive support to elders who are frail or have had a recent hospital stay, emergency visit, or fall.</p>
+    <p>Set the assumptions for the chosen communities to see what the program costs, what it can bill or raise against that cost, and where the funding gap falls. Every figure is editable. The defaults are planning-level estimates, and several are placeholders that await New Mexico prices. SILVER has been designed and costed but not yet run in the field. Tap a circled &ldquo;i&rdquo; for the reasoning behind a figure.</p>
+    <p class="scenario-line"><label for="scenarioName">Scenario name</label>
+      <input type="text" id="scenarioName" placeholder="e.g. Two-community demonstration, year one" maxlength="80"></p>
+    <div class="tools">
+      <button class="btn btn-primary" id="saveBtn" type="button">Save this scenario</button>
+      <button class="btn" id="copyBtn" type="button">Copy budget summary</button>
+      <button class="btn" id="printBtn" type="button">Print or save as PDF</button>
+      <button class="btn" id="resetBtn" type="button">Reset to defaults</button>
+    </div>
+    <p class="savednote" id="savedNote"></p>
+  </header>
+
+  <div class="balance" role="status" aria-live="polite">
+    <div class="balance-inner">
+      <div class="bars">
+        <div class="barrow">
+          <span class="barlabel">Funding</span>
+          <div class="track"><div class="fill fill-rev" id="barRev"></div></div>
+          <span class="barval" id="valRev">$0</span>
+        </div>
+        <div class="barrow">
+          <span class="barlabel">Expenses</span>
+          <div class="track"><div class="fill fill-exp" id="barExp"></div><div class="gapmark" id="barGap" style="display:none"></div></div>
+          <span class="barval" id="valExp">$0</span>
+        </div>
+      </div>
+      <div class="netbox">
+        <div class="lbl" id="netLbl">Net position</div>
+        <div class="val" id="netVal">$0</div>
+        <div class="sub" id="netSub">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div id="inputs"></div>
+    <aside class="panel">
+      <div class="rescard"><h3>Program shape</h3><div id="shape"></div></div>
+      <div class="rescard"><h3>Expenses</h3><div id="expenses"></div></div>
+      <div class="rescard"><h3>Funding</h3><div id="revenue"></div><div class="callout" id="inkind"></div></div>
+      <div class="rescard"><h3>Unit costs</h3><div id="units"></div></div>
+      <div class="rescard"><h3>Avoided costs to payers</h3><div id="avoided"></div>
+        <div class="callout">These are savings to Medicare, Medicaid managed care plans, and families. They are not income to the program. Categories overlap (a hip fracture is also a hospitalization), so the total illustrates scale and should not be read as a sum. The reduction percentages are assumptions, not measured effects.</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <h4>Where the default figures come from</h4>
+    <ul>
+      <li><strong>New Mexico Medicaid CHW and CHR benefit.</strong> Coverage began July 1, 2023. Services are billed in 30-minute units under CPT 98960 (98961 and 98962 for groups). The member must be in a full-benefit Medicaid category. Limits are 10 units a day per health worker and 16 units per member in any 30 days without prior authorization. Medicare is billed first where its Community Health Integration codes apply. Source: Health Care Authority <a href="https://www.hca.nm.gov/wp-content/uploads/25-10-Implementation-of-CHW-and-CHR-Updates.pdf">Supplement 25-10</a> (August 28, 2025). The rate of $30 per unit comes from Health Care Authority materials of July 2024 and was not confirmed against the current fee schedule.</li>
+      <li><strong>Medicare Community Health Integration.</strong> G0019 covers the first 60 minutes of health worker services in a calendar month and G0022 each additional 30 minutes. National non-facility amounts for 2026 were about $86 and $54, as reported by secondary fee listings. The 2027 final rule lowered the conversion factor (the dollar multiplier applied to every service) from $33.40 to $32.63 for most clinicians, so the defaults of $84 and $53 are estimates. Confirm current amounts with the partner clinic&rsquo;s billing office.</li>
+      <li><strong>Caseload benchmarks.</strong> Episode length and caseload follow Oregon&rsquo;s Connected Care for Older Adults: 90-day episodes, 12&ndash;15 patients at a time, 40&ndash;55 episodes per health worker per year. Volunteer caseloads follow the Care Group model, adjusted downward for travel distance. These are carried over from the North Carolina edition.</li>
+      <li><strong>Wages and volunteer time.</strong> The national median wage for community health workers was $51,850 in May 2025 (Bureau of Labor Statistics); a New Mexico figure was not verified. The value of a volunteer hour in New Mexico was $29.66 for 2025 (<a href="https://independentsector.org/research/value-of-volunteer-time/">Independent Sector</a>, April 2026).</li>
+      <li><strong>Direct service costs.</strong> Blood pressure monitors $25&ndash;$40; over-the-counter hearing aids $100&ndash;$300; home safety materials $50&ndash;$300 per home with volunteer installation; CAPABLE about $3,000 per participant; group balance classes $100&ndash;$300 per participant per year; Otago $300&ndash;$500; PEARLS $600&ndash;$1,500; home-delivered meals $8&ndash;$10 each. These are national figures carried over from the North Carolina edition and were not re-verified.</li>
+      <li><strong>Placeholders.</strong> Health worker and coordinator salaries, travel and mileage, training costs, the census cost per household, the acceptance rate, and the share of episodes billed to each payer have no New Mexico source yet. Replace them with local figures.</li>
+      <li><strong>Grant sources.</strong> The Rural Health Innovation Fund is the community grant program in New Mexico&rsquo;s <a href="https://www.hca.nm.gov/rht/">Rural Health Transformation Program</a>, run by the Health Care Authority. The Kiki Saavedra Senior Dignity Fund is administered by the Aging and Long-Term Services Department. Check both for current funding rounds.</li>
+      <li><strong>Avoided costs.</strong> Hip fracture first-year cost about $40,000 and older-adult hospitalization $15,000&ndash;$25,000 (national figures, carried over). Nursing facility care in New Mexico: median $109,500 a year for a semi-private room in 2025 (CareScout Cost of Care Survey). The strongest published results for community health workers are 30% fewer admissions (Penn IMPaCT) and a 23.8% cut in Medicaid spending per participant (Arkansas Community Connector).</li>
+      <li><strong>What this tool does not claim.</strong> Avoided costs go to Medicare, Medicaid plans, and families, not to the program. The Medicaid benefit does not cover elders who have Medicare alone. Billing will not fund the program by itself, and a demonstration should measure how much of the cost billing recovers. Not modeled: payment rules for Indian Health Service and tribal facilities, a volunteer driver program, evaluation, and the cost of adapting the SILVER Register app.</li>
+    </ul>
+    <p>Planning-level approximations for design work. Verify local wages, the current Medicaid fee schedule, and current Medicare amounts before submitting a budget. A <a href="https://cbio-igh.github.io/CBIOtools/silver-calculator-nc/">North Carolina edition</a> of this calculator is also available. CBIO Initiatives for Global Health.</p>
+  </footer>
+</div>
+
+<script>
+const FIELDS = [
+  {sec:"Reach and caseload", note:"Who the program covers and how the two tiers divide the work.", items:[
+    {id:"pop",   label:"Adults 60 and older in the chosen communities", type:"int",  val:2500, min:100, max:60000, step:100,
+      help:"A demonstration may begin at 65 and extend down to 60. A tribal community may apply its own definition of an elder, often 50 or 55.",
+      info:"SILVER enrolls by census: every household in the chosen communities is visited, each adult of enrollment age is listed, and each is offered enrollment. Enter the number of adults of enrollment age living in those communities, not in the whole county. || Choose whole communities and cover them completely. Complete coverage keeps volunteer travel short because visitors serve their own neighbors, and it leaves communities that start later available as comparisons for the evaluation. || The default of 2,500 stands for two or three small rural communities. It is an example, not a count of any real place."},
+    {id:"enroll",label:"Share who accept enrollment",            type:"pct",  val:60,   min:1,   max:100,   step:1,
+      info:"Everyone enrolled receives monthly Tier 1 visits from a volunteer. Health worker episodes are a subset of this group, set by the episode rate below, so nobody receives an episode without being enrolled first. || SILVER has not yet been run in the field, so there is no measured acceptance rate. Sixty percent is a planning assumption. Enrollment also builds over two to three years, so a year-one figure will be lower than a year-three figure."},
+    {id:"volAvail",label:"Volunteers you can realistically recruit", type:"int", val:200, min:0, max:3000, step:10,
+      info:"This is recruiting capacity, not the number the enrollment figure requires. The results panel compares the two and names whichever one limits the program. Recruitment is usually the slowest input to scale and the one that sets how many people the program can reach."},
+    {id:"perHH", label:"Enrolled adults per household",          type:"num",  val:1.4,  min:1,   max:2,     step:.1, help:"About 1.4 for a 60+ program and 1.3 for 65+ only (planning figures). Couples halve the per-person cost of anything delivered to the home."},
+    {id:"perVol",label:"Elders per volunteer visitor",           type:"int",  val:8,    min:3,   max:20,    step:1,
+      info:"Care Group practice in other countries assigns 10\u201315 households to a volunteer, but that assumes village density. Where homes are far apart, 6\u20138 elders with monthly visits is the realistic base case. Ten or more works only where assignments are clustered along one road or within one village, and fewer may be needed in frontier areas where a single visit takes half a day."},
+    {id:"visits",label:"Volunteer visits per elder per month",   type:"num",  val:1,    min:.5,  max:4,     step:.5},
+    {id:"minutes",label:"Minutes per volunteer visit, including travel", type:"int", val:75, min:20, max:240, step:5,
+      info:"A SILVER visit is 45\u201360 minutes in the home: blood pressure, one or two screening questionnaires, the home checklist, and conversation, which is itself the intervention against isolation. Round-trip travel is added to that. The default allows 15\u201330 minutes of travel and suits a village or small town. Raise it for ranch country or other areas where neighbors live many miles apart. This figure drives the volunteer hour count and the in-kind valuation."},
+    {id:"grpSize",label:"Volunteers per Care Group",             type:"int",  val:12,   min:5,   max:20,    step:1},
+    {id:"grpPerCoord",label:"Care Groups per coordinator FTE",   type:"num",  val:10,   min:1,   max:20,    step:.5,
+      info:"FTE means full-time equivalent: 1.0 is one full-time position. At 12 volunteers per group, 10 groups means one coordinator for 120 volunteers, a normal span for a volunteer program with monthly group meetings. Fewer groups per coordinator (4\u20136) suit a launch year, long travel between groups, or a caseload with many clinical referrals."},
+    {id:"attrition",label:"Annual volunteer attrition",          type:"pct",  val:20,   min:0,   max:60,    step:5,
+      info:"Volunteer turnover of 20\u201330% a year is normal in visiting programs. Recruitment and orientation have to run continuously to hold a caseload steady, so replacements are budgeted alongside the active volunteers."},
+    {id:"epRate",label:"Share of enrollees needing a health worker episode each year", type:"pct", val:15, min:0, max:100, step:1,
+      info:"An episode is 90 days of intensive home support from a certified community health worker (CHW), promotora, or tribal Community Health Representative (CHR). The framework expects 12\u201318% of enrolled elders to need one each year because they are frail or have had a recent hospitalization, emergency visit, or fall. Adding positive depression or food-insecurity screens as triggers would raise the rate to 30\u201340%. || Raising this rate raises health worker staffing and cost in proportion. If the result is unaffordable, show the gap instead of lowering the rate."},
+    {id:"epPerChw",label:"Episodes per year for each full-time health worker", type:"int", val:48, min:20, max:80, step:1, help:"Benchmark from Oregon\u2019s Connected Care for Older Adults: 12\u201315 patients at a time, 40\u201355 episodes a year. Lower it where driving distances are long."}
+  ]},
+
+  {sec:"Staffing and overhead", note:"Salaries include benefits and payroll taxes.", items:[
+    {id:"chwSal",  label:"Health worker salary, including benefits", type:"money", val:62000, min:25000, max:120000, step:1000,
+      help:"The national median wage for community health workers was $51,850 in May 2025 (Bureau of Labor Statistics); the default adds about 20% for benefits and payroll taxes. Replace it with the employer\u2019s own pay scale."},
+    {id:"coordSal",label:"Coordinator salary, including benefits", type:"money", val:70000, min:25000, max:150000, step:1000, help:"A nurse or an experienced health worker supervisor who trains and supervises the volunteer tier. Placeholder figure."},
+    {id:"chwMiles",label:"Health worker travel per FTE per year", type:"money", val:7000,  min:0,     max:25000,  step:250, help:"Placeholder. Set it from the road distances in the chosen communities and the employer\u2019s mileage rate."},
+    {id:"volMileOn",label:"Reimburse volunteer mileage",        type:"toggle", val:1,
+      info:"The New Mexico framework counts mileage as one of the three costs of the volunteer tier, with training and supervision, so this line is on by default. Offering reimbursement on request usually costs less than the full budget, because some volunteers will not claim it. || Volunteers help arrange transportation and accompany elders. They drive elders only where the host institution runs a volunteer driver program with driver screening and its own liability coverage. The cost of such a driver program is not in this calculator."},
+    {id:"volMiles", label:"Volunteer mileage per visitor per year", type:"money", val:300, min:0, max:3000, step:25, dep:"volMileOn", help:"Placeholder. Eight visits a month at a 6-mile round trip is about 575 miles a year. Multiply your own route distances by the rate the host will pay."},
+    {id:"giftOn", label:"Year-end appreciation gifts for volunteers", type:"toggle", val:1},
+    {id:"giftCost",label:"Gift per visitor",                    type:"money", val:50, min:0, max:300, step:5, dep:"giftOn", help:"Applied to the active volunteers at year end, not to mid-year replacements."},
+    {id:"chwTrain",label:"Initial training per health worker hired", type:"money", val:900,  min:0,     max:6000,  step:50,
+      info:"Placeholder: tuition and fees were not verified for this edition. State certification requires either a core competency training program approved by the Department of Health (100 hours) or the Indian Health Service CHR foundations course (125 hours). A health worker who is already certified needs only the SILVER-specific training in fall-risk screening, the mood questionnaire, and the home checks. || Wages during training are not counted here because they are already in the annual salary line."},
+    {id:"volTrain",label:"Volunteer training, identification, and supplies per visitor per year", type:"money", val:150, min:0, max:1000, step:25,
+      info:"Covers the one-day orientation, four hours of monthly Care Group training, printed forms for visits recorded on paper, and identification: a photo badge, lanyard, and vest or shirt, plus a letter of introduction the elder can keep, with a number to call to verify the visitor. Visible identity is the main defense against both suspicion and impersonation. Applied to the active volunteers plus the year\u2019s replacements."},
+    {id:"kitCost", label:"Visit kit per volunteer",             type:"money", val:50, min:0, max:300, step:5,
+      help:"A validated upper-arm blood pressure monitor and a room thermometer for the heating and cooling checks. Year-one figure: later, only replacement volunteers and worn-out monitors need a kit."},
+    {id:"suppl",   label:"Screening supplies per enrollee per year", type:"money", val:12, min:0, max:100, step:1, help:"Blood pressure logs, batteries, printed referral cards."},
+    {id:"censusOn",label:"Household census",                    type:"toggle", val:1,
+      info:"Enrollment starts with a census of every household in the chosen communities, so that coverage is measured against a known number of elders and those least likely to seek services are found. The cost falls in the first year. Community members paid as enumerators, students, or the volunteers themselves can do the visits. County and tribal health councils are natural owners of the census."},
+    {id:"censusCost",label:"Census cost per household visited", type:"money", val:10, min:0, max:60, step:1, dep:"censusOn",
+      help:"Placeholder covering enumerator time, travel, and supervision. Applied to every household with an adult of enrollment age, whether or not the household enrolls."},
+    {id:"indirect",label:"Administrative overhead",             type:"pct",   val:12,    min:0,     max:40,     step:1, help:"Insurance (including liability cover for volunteers and handyman teams), background checks, accounting, space, phones, and the data system."}
+  ]},
+
+  {sec:"What the program gives people", note:"Items marked \u201Cper episode\u201D are delivered by a health worker during a 90-day episode, not to every enrollee.", items:[
+    {id:"cuffOn",   label:"Give blood pressure monitors to keep", type:"toggle", val:1},
+    {id:"cuffPct",  label:"Share of enrollees receiving a monitor", type:"pct",   val:60, min:0, max:100, step:5, dep:"cuffOn", help:"Anyone with diagnosed hypertension or repeated high readings."},
+    {id:"cuffCost", label:"Cost per validated upper-arm monitor", type:"money",  val:32, min:10, max:120, step:1, dep:"cuffOn"},
+    {id:"cuffCov",  label:"Share supplied by a health plan",    type:"pct", val:25, min:0, max:100, step:5, dep:"cuffOn", help:"Some Medicare Advantage plans and Medicaid plans supply a monitor. Traditional Medicare pays for clinician support of home monitoring but not for the device."},
+    {id:"safePct",  label:"Share of homes getting safety materials", type:"pct", val:35, min:0, max:100, step:5, help:"Grab bars, handrails, lighting, installed by volunteer handyman teams."},
+    {id:"safeCost", label:"Materials per home",                 type:"money",  val:160, min:0, max:800, step:10,
+      info:"Buys three or four items: two grab bars, a handrail, motion-sensor lighting, non-slip strips, or a shower chair. A full package for a home flagged by the fall-risk screen runs $250\u2013$300, and a threshold ramp alone can use the whole amount. Medicare generally does not pay for these items, which is the argument for the program buying them. || The host institution\u2019s liability policy must cover the volunteer handyman work. Materials go from the supplier to the installation team, not through a visitor\u2019s car."},
+    {id:"hearOn",   label:"Subsidize over-the-counter hearing aids", type:"toggle", val:1},
+    {id:"hearPct",  label:"Share of health worker episodes including hearing aids", type:"pct", val:15, min:0, max:100, step:5, dep:"hearOn", help:"Fitting and follow-up happen during an episode."},
+    {id:"hearCost", label:"Cost per pair",                      type:"money",  val:200, min:50, max:1500, step:25, dep:"hearOn"},
+    {id:"hearChar", label:"Share covered by charitable funds",  type:"pct",    val:50, min:0, max:100, step:5, dep:"hearOn", help:"Lions Clubs and similar sources often cover devices and eyeglasses."},
+    {id:"tcPct",    label:"Share of enrollees joining group balance and strength classes", type:"pct", val:15, min:0, max:100, step:1,
+      info:"The Department of Health\u2019s falls prevention program already supports group classes of this kind in New Mexico, including A Matter of Balance and tai chi, as well as the one-on-one Otago program listed under add-on elements. Where a state-supported class already runs at the senior center, enroll people in it and set this cost to zero. Let the class carry a local name and a familiar leader."},
+    {id:"tcCost",   label:"Balance class cost per participant per year", type:"money", val:180, min:0, max:600, step:10}
+  ]},
+
+  {sec:"Add-on elements", note:"Optional. Each has its own evidence, but reaches fewer people per dollar than the core.", collapsed:true, items:[
+    {id:"capOn",    label:"CAPABLE packages", type:"toggle", val:0,
+      info:"CAPABLE is a four- to five-month package for one participant: six occupational therapy visits, four nursing visits, and up to $1,300 of handyman repairs and modifications, organized around three goals the participant names. It requires a licensed occupational therapist and a registered nurse, so it runs through a contracted partner, and sites train under Johns Hopkins requirements. Published savings exceed $20,000 in Medicare and $10,000 in Medicaid over two years. At roughly $3,000 a person it is the most expensive line per participant in the model, and rural areas may lack the therapists. Best added in year three with its own funding."},
+    {id:"capPct",   label:"Share of enrollees receiving a CAPABLE package", type:"pct", val:1, min:0, max:20, step:.5, dep:"capOn"},
+    {id:"capCost",  label:"Cost per CAPABLE package",           type:"money",  val:3000, min:500, max:8000, step:100, dep:"capOn"},
+    {id:"otOn",     label:"Otago one-on-one balance program", type:"toggle", val:0,
+      info:"Otago reduced falls by roughly a third among high-risk elders in trials, but it is delivered one-on-one at about $400 a participant, more than twice the cost per person of a group class. With it off, the frailest elders still receive a health worker episode and a home safety assessment. The Department of Health\u2019s falls prevention program supports Otago, so check whether it can supply the training or the service before budgeting it here."},
+    {id:"otPct",    label:"Share of health worker episodes including Otago", type:"pct",  val:20, min:0, max:100, step:5, dep:"otOn"},
+    {id:"otCost",   label:"Otago cost per participant",         type:"money",  val:400, min:0, max:1200, step:25, dep:"otOn"},
+    {id:"pearlOn",  label:"PEARLS or PM+ depression care", type:"toggle", val:0,
+      info:"PEARLS and Problem Management Plus (PM+) are structured depression care delivered in the home by trained non-clinical staff. The cost is roughly $1,000 a person, so this line is off in the leanest budget. Referring elders with a positive mood screen elsewhere works only where behavioral health services have capacity to receive them, and in much of rural New Mexico they do not. Turn it on as soon as funding allows."},
+    {id:"pearlPct", label:"Share of health worker episodes including PEARLS or PM+", type:"pct", val:10, min:0, max:100, step:5, dep:"pearlOn",
+      info:"PEARLS runs six to eight problem-solving sessions and PM+ five, on top of the five or six visits already in a 90-day episode. A quarter of episodes is a full workload. Ten percent is a launch-year figure that builds the skill without taking most of the health workers\u2019 time."},
+    {id:"pearlCost",label:"Cost per depression-care participant", type:"money", val:900, min:0, max:2500, step:50, dep:"pearlOn"},
+    {id:"pearlCertPct",label:"Share of health workers certified in PEARLS or PM+", type:"pct", val:50, min:0, max:100, step:10, dep:"pearlOn"},
+    {id:"pearlCertCost",label:"Certification cost per health worker", type:"money", val:1200, min:0, max:4000, step:100, dep:"pearlOn"},
+    {id:"mealOn",   label:"Program pays for home-delivered meals", type:"toggle", val:0,
+      info:"Home-delivered meals are normally funded under the Older Americans Act through the Area Agencies on Aging and local senior centers. The visitor\u2019s job is to enroll the elder in that service. Turn this on only if the program buys meals directly, for example where the existing service has a waiting list."},
+    {id:"mealPct",  label:"Share of enrollees receiving meals",  type:"pct",    val:10, min:0, max:100, step:1, dep:"mealOn"},
+    {id:"mealWk",   label:"Meals per person per week",          type:"num",    val:5, min:1, max:21, step:1, dep:"mealOn"},
+    {id:"mealCost", label:"Cost per meal",                      type:"money",  val:9, min:3, max:20, step:.5, dep:"mealOn"}
+  ]},
+
+  {sec:"Funding", note:"Cash coming in. Volunteer time is counted separately as in-kind.", items:[
+    {id:"mcaidOn",  label:"Bill New Mexico Medicaid for CHW and CHR services", type:"toggle", val:1,
+      info:"Since July 1, 2023, New Mexico Medicaid has paid certified CHWs and CHRs, or the organizations that employ them, for health education, health navigation, and clinical support. The health worker or the employer enrolls as a Medicaid provider and contracts with each Turquoise Care managed care plan. Services are billed in 30-minute units under CPT code 98960. A practitioner\u2019s order is required; health workers working independently instead complete the statewide standing order form for each member and each date of service. || The elder must have full Medicaid. Elders who have Medicare alone are not covered, and they are the majority of people over 65. For an elder with both Medicare and full Medicaid, Medicare is billed first for services its Community Health Integration codes cover. The Medicaid line therefore applies mainly to enrollees aged 60\u201364 and to elders with both programs whose clinic does not bill Medicare for the episode. || Services delivered through Indian Health Service and tribal facilities may be paid under different rules, which this calculator does not model."},
+    {id:"mcaidPct", label:"Share of health worker episodes billed to Medicaid", type:"pct", val:15, min:0, max:100, step:1, dep:"mcaidOn",
+      info:"Placeholder. The true share depends on how many enrollees have full Medicaid, which is higher where enrollment starts at 60 and in communities with low incomes. An episode is counted under Medicaid or under Medicare, not both, so the calculator caps this share at 100% less the Medicare share below."},
+    {id:"mcaidUnits",label:"30-minute units billed per episode", type:"int", val:20, min:0, max:60, step:1, dep:"mcaidOn",
+      help:"A member may receive 16 units (8 hours) in any 30 days without prior authorization, so about 48 over a 90-day episode. Twenty units is ten hours of time spent with the elder."},
+    {id:"mcaidRate",label:"Medicaid rate per 30-minute unit",   type:"money", val:30, min:0, max:100, step:1, dep:"mcaidOn",
+      help:"$30 per unit ($60 an hour) in Health Care Authority materials dated July 2024. Check the current fee schedule; managed care plans must pay at least that rate."},
+    {id:"chiOn",    label:"Bill Medicare Community Health Integration", type:"toggle", val:1,
+      info:"Community Health Integration (CHI) is a pair of Medicare billing codes for health worker services. The partner clinic bills them, not the program, so this line is income only if the clinic passes the payment on or employs the health workers. Each patient needs an initiating visit with the billing practitioner, a documented social need that limits diagnosis or treatment, consent, and general supervision. Only one practitioner may bill per patient per month. In areas short of primary care, the initiating visit is the practical bottleneck. || Federally qualified health centers and rural health clinics are paid the national rate for these codes."},
+    {id:"chiPct",   label:"Share of health worker episodes billed to Medicare", type:"pct", val:40, min:0, max:100, step:5,dep:"chiOn",
+      info:"Limited by consent, the initiating-visit requirement, documented social need, and the one-biller-per-month rule. Forty percent assumes a willing primary care partner. Without one, this line goes to zero."},
+    {id:"chiMonths",label:"Billable months per episode", type:"num", val:3, min:0, max:12, step:1, dep:"chiOn", help:"A 90-day episode spans about three calendar months."},
+    {id:"g19",      label:"G0019 rate (first 60 minutes per month)", type:"money", val:84, min:0, max:200, step:1, dep:"chiOn",
+      help:"Estimate for 2027. The 2026 national amount was about $86, and the 2027 payment factor for most clinicians is 2.3% lower."},
+    {id:"addonPct", label:"Share of billed months with an add-on 30 minutes", type:"pct", val:40, min:0, max:100, step:5, dep:"chiOn"},
+    {id:"g22",      label:"G0022 rate (each additional 30 minutes)", type:"money", val:53, min:0, max:200, step:1, dep:"chiOn",
+      help:"Estimate for 2027, from a 2026 national amount of about $54."},
+    {id:"grants",   label:"Grants per year",                    type:"money", val:400000, min:0, max:6000000, step:25000,
+      info:"This line is money that must be raised, not money in hand, and it carries most of the budget. Billing rarely covers more than a third of a program of this kind. || Sources to approach in New Mexico: the Rural Health Innovation Fund, the competitive community grant program within the state\u2019s Rural Health Transformation Program, run by the Health Care Authority (about $187.5 million over five years in the state\u2019s federal application; the first round of $47 million closed in August 2026); foundations; and hospital community benefit programs. State money reaches a nonprofit through a competitive award or a contract for services."},
+    {id:"aaa",      label:"Aging network funds per year",       type:"money", val:15000, min:0, max:500000, step:2500,
+      info:"The aging network is the Aging and Long-Term Services Department, the Area Agencies on Aging, and local senior centers. Two sources fit SILVER. Older Americans Act Title III-D funds evidence-based health promotion such as balance classes. The Kiki Saavedra Senior Dignity Fund, administered by the department, pays for high-priority services for seniors such as transportation, food, and case management."},
+    {id:"host",     label:"Host institution and community giving per year", type:"money", val:5000, min:0, max:1000000, step:1000,
+      info:"Hosts are senior centers, parishes and congregations, chapter houses, and community centers. Their main contribution is volunteers, meeting space, handyman labor, and trust. Volunteer time appears in the in-kind line below, and the rest appears as costs the program never incurs. Do not plan on much cash from hosts."},
+    {id:"other",    label:"Other cash income per year",         type:"money", val:0, min:0, max:1000000, step:2500},
+    {id:"volValue", label:"Value of a volunteer hour (for in-kind reporting)", type:"money", val:30, min:0, max:100, step:1, help:"Independent Sector\u2019s estimate for New Mexico was $29.66 for 2025. Most funders accept volunteer time as match (the share of a project the applicant must supply) but not as revenue."}
+  ]},
+
+  {sec:"Avoided costs", note:"What the program prevents, valued at what those events cost payers.", items:[
+    {id:"hospRate", label:"Hospitalizations per 100 enrollees per year, without the program", type:"num", val:20, min:0, max:100, step:1},
+    {id:"hospRed",  label:"Reduction attributed to the program", type:"pct", val:15, min:0, max:50, step:1,
+      info:"The University of Pennsylvania\u2019s IMPaCT randomized trial of community health workers found 30% fewer admissions. Fifteen percent is deliberately conservative for a mixed volunteer and health worker model in which most enrollees receive monthly visits, not an intensive episode. It is an assumption, not a measured effect of SILVER."},
+    {id:"hospCost", label:"Cost per hospitalization",           type:"money", val:18000, min:2000, max:60000, step:1000},
+    {id:"hipRate",  label:"Hip fractures per 1,000 enrollees per year", type:"num", val:10, min:0, max:60, step:1},
+    {id:"hipRed",   label:"Reduction attributed to the program", type:"pct", val:20, min:0, max:60, step:1},
+    {id:"hipCost",  label:"First-year cost per hip fracture",   type:"money", val:40000, min:5000, max:120000, step:2500},
+    {id:"nhMonths", label:"Nursing facility months deferred per 100 enrollees per year", type:"num", val:6, min:0, max:60, step:1, help:"Meals, home safety, and benefits enrollment all delay placements of people with modest care needs."},
+    {id:"nhCost",   label:"Cost per nursing facility month",    type:"money", val:9100, min:2000, max:20000, step:100, help:"New Mexico median for a semi-private room was $109,500 a year in 2025 (CareScout Cost of Care Survey), about $9,100 a month."}
+  ]}
+];
+
+const DEFAULTS = {};
+FIELDS.forEach(s => s.items.forEach(f => DEFAULTS[f.id] = f.val));
+
+/* A saved scenario file injects window.__SILVER_SAVED ahead of this script.
+   Its values become the file's own defaults, so Reset returns to them. */
+const SAVED = (typeof window !== "undefined" && window.__SILVER_SAVED) || null;
+if (SAVED && SAVED.values) {
+  FIELDS.forEach(s => s.items.forEach(f => {
+    if (SAVED.values[f.id] !== undefined) { f.val = SAVED.values[f.id]; DEFAULTS[f.id] = SAVED.values[f.id]; }
+  }));
+}
+let V = Object.assign({}, DEFAULTS);
+
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const num = (n,d=0) => n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => s.replace(/"/g,"&quot;");
+
+/* ---------- build the form ---------- */
+const host = document.getElementById("inputs");
+FIELDS.forEach((sec) => {
+  const d = document.createElement("details");
+  d.className = "card";
+  d.open = !sec.collapsed;
+  d.innerHTML = '<summary><h2>' + sec.sec + '</h2><span class="cardnote">' + sec.note + '</span></summary>';
+  const box = document.createElement("div");
+  box.className = "fields";
+
+  sec.items.forEach(f => {
+    const w = document.createElement("div");
+    w.className = "field";
+    if (f.dep) w.dataset.dep = f.dep;
+
+    const infoBtn = f.info
+      ? '<button class="info" type="button" data-pop="' + f.id + '_pop" aria-expanded="false" aria-label="More about ' + esc(f.label) + '">i</button>'
+      : '';
+    const popDiv = f.info ? '<div class="pop" id="' + f.id + '_pop" role="note">' + f.info.split("||").map(p => "<p>" + p.trim() + "</p>").join("") + '</div>' : '';
+
+    if (f.type === "toggle") {
+      w.innerHTML =
+        '<div class="top"><label for="' + f.id + '">' + f.label + infoBtn + '</label>' +
+        '<span class="switch"><input type="checkbox" id="' + f.id + '"' + (f.val ? " checked" : "") + '>' +
+        '<span id="' + f.id + '_t">' + (f.val ? "On" : "Off") + '</span></span></div>' +
+        (f.help ? '<div class="help">' + f.help + '</div>' : '') + popDiv;
+    } else {
+      w.innerHTML =
+        '<div class="top"><label for="' + f.id + '">' + f.label + infoBtn + '</label>' +
+        '<span><input class="num" type="number" id="' + f.id + '" value="' + f.val + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '">' +
+        (f.type === "pct" ? '<span style="font-family:var(--mono);font-size:13px;margin-left:4px">%</span>' : '') + '</span></div>' +
+        '<input type="range" id="' + f.id + '_r" value="' + f.val + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" aria-label="' + esc(f.label) + ' slider">' +
+        (f.help ? '<div class="help">' + f.help + '</div>' : '') + popDiv;
+    }
+    box.appendChild(w);
+  });
+
+  d.appendChild(box);
+  host.appendChild(d);
+});
+
+/* ---------- popovers ---------- */
+function closePops(except) {
+  document.querySelectorAll(".pop.show").forEach(p => {
+    if (p.id !== except) {
+      p.classList.remove("show");
+      const b = document.querySelector('.info[data-pop="' + p.id + '"]');
+      if (b) b.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+document.querySelectorAll(".info").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const pop = document.getElementById(btn.dataset.pop);
+    const open = pop.classList.contains("show");
+    closePops();
+    if (!open) { pop.classList.add("show"); btn.setAttribute("aria-expanded", "true"); }
+  });
+});
+document.addEventListener("click", () => closePops());
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePops(); });
+
+/* ---------- wire the inputs ---------- */
+FIELDS.forEach(s => s.items.forEach(f => {
+  const el = document.getElementById(f.id);
+  if (f.type === "toggle") {
+    el.addEventListener("change", () => {
+      V[f.id] = el.checked ? 1 : 0;
+      document.getElementById(f.id + "_t").textContent = el.checked ? "On" : "Off";
+      compute();
+    });
+  } else {
+    const r = document.getElementById(f.id + "_r");
+    const sync = (src, other) => {
+      let n = parseFloat(src.value);
+      if (isNaN(n)) return;
+      n = Math.min(f.max, Math.max(f.min, n));
+      V[f.id] = n; other.value = n; compute();
+    };
+    el.addEventListener("input", () => sync(el, r));
+    r.addEventListener("input", () => sync(r, el));
+  }
+}));
+
+/* ---------- the model ---------- */
+function model() {
+  const enrolled = Math.round(V.pop * V.enroll / 100);
+  const households = enrolled / V.perHH;
+  const volunteers = enrolled > 0 ? Math.ceil(enrolled / V.perVol) : 0;
+  const recruits = Math.round(volunteers * V.attrition / 100);
+  const groups = volunteers > 0 ? Math.ceil(volunteers / V.grpSize) : 0;
+  const coordFTE = groups > 0 ? Math.max(0.5, Math.round((groups / V.grpPerCoord) * 10) / 10) : 0;
+  const episodes = Math.round(enrolled * V.epRate / 100);
+  const chwFTE = episodes > 0 ? Math.round((episodes / V.epPerChw) * 100) / 100 : 0;
+
+  const hoursPerVolMonth = (V.perVol * V.visits * V.minutes / 60) + 4;
+  const volHours = volunteers * hoursPerVolMonth * 12;
+
+  const volMileage = V.volMileOn ? volunteers * V.volMiles : 0;
+  const kits = (volunteers + recruits) * V.kitCost;
+  const census = V.censusOn ? (V.pop / V.perHH) * V.censusCost : 0;
+  const personnel = chwFTE * V.chwSal + coordFTE * V.coordSal;
+  const travel = chwFTE * V.chwMiles + volMileage;
+  const gifts = V.giftOn ? volunteers * V.giftCost : 0;
+  const chwCert = V.pearlOn ? chwFTE * (V.pearlCertPct/100) * V.pearlCertCost : 0;
+  const training = chwFTE * V.chwTrain + chwCert + (volunteers + recruits) * V.volTrain;
+  const supplies = enrolled * V.suppl;
+
+  const cuffs   = V.cuffOn ? enrolled * (V.cuffPct/100) * V.cuffCost * (1 - V.cuffCov/100) : 0;
+  const safety  = households * (V.safePct/100) * V.safeCost;
+  const hearing = V.hearOn ? episodes * (V.hearPct/100) * V.hearCost * (1 - V.hearChar/100) : 0;
+  const taichi  = enrolled * (V.tcPct/100) * V.tcCost;
+  const capable = V.capOn   ? enrolled * (V.capPct/100) * V.capCost : 0;
+  const otago   = V.otOn    ? episodes * (V.otPct/100) * V.otCost : 0;
+  const pearls  = V.pearlOn ? episodes * (V.pearlPct/100) * V.pearlCost : 0;
+  const meals   = V.mealOn  ? enrolled * (V.mealPct/100) * V.mealWk * 52 * V.mealCost : 0;
+  const services = cuffs + safety + capable + hearing + taichi + otago + pearls + meals;
+  const addons = capable + otago + pearls + chwCert + meals;
+
+  const direct = personnel + travel + gifts + training + kits + supplies + census + services;
+  const overhead = direct * V.indirect / 100;
+  const expenses = direct + overhead;
+
+  const chiShare = V.chiOn ? V.chiPct : 0;
+  const mcaidShare = V.mcaidOn ? Math.min(V.mcaidPct, 100 - chiShare) : 0;
+  const mcaidCapped = V.mcaidOn && V.mcaidPct > mcaidShare;
+  const chiEpisodes = episodes * chiShare / 100;
+  const chi = chiEpisodes * V.chiMonths * (V.g19 + (V.addonPct/100) * V.g22);
+  const mcaidEpisodes = episodes * mcaidShare / 100;
+  const mcaid = mcaidEpisodes * V.mcaidUnits * V.mcaidRate;
+  const billing = mcaid + chi;
+  const chwCost = chwFTE * (V.chwSal + V.chwMiles);
+  const revenue = billing + V.grants + V.aaa + V.host + V.other;
+  const inkind = volHours * V.volValue;
+
+  const hospAverted = enrolled * (V.hospRate/100) * (V.hospRed/100);
+  const hipAverted  = enrolled * (V.hipRate/1000) * (V.hipRed/100);
+  const nhMonths    = enrolled * (V.nhMonths/100);
+  const avoided = hospAverted * V.hospCost + hipAverted * V.hipCost + nhMonths * V.nhCost;
+
+  const volCeiling = V.volAvail * V.perVol;
+  const volShort = Math.max(0, volunteers - V.volAvail);
+  let binding, bindingNote;
+  if (enrolled > volCeiling) {
+    binding = "Volunteer recruitment";
+    bindingNote = "Reaching " + Math.round(enrolled).toLocaleString("en-US") + " people needs " +
+      volunteers.toLocaleString("en-US") + " visitors; you expect " + V.volAvail.toLocaleString("en-US") +
+      ". Recruit " + volShort.toLocaleString("en-US") + " more, or serve " +
+      Math.round(volCeiling).toLocaleString("en-US") + ".";
+  } else if (enrolled >= V.pop) {
+    binding = "Population";
+    bindingNote = "Every adult of enrollment age in the chosen communities is enrolled. Growth now means adding a community.";
+  } else {
+    binding = "Enrollment";
+    bindingNote = "Your volunteers could carry " + Math.round(volCeiling).toLocaleString("en-US") +
+      " people, " + Math.round(Math.min(100, volCeiling / V.pop * 100)) + "% of the adults of enrollment age.";
+  }
+
+  return {enrolled, households, volunteers, recruits, groups, coordFTE, episodes, chwFTE,
+    volCeiling, volShort, binding, bindingNote,
+    volHours, hoursPerVolMonth, personnel, travel, volMileage, gifts, training, kits, census, supplies,
+    cuffs, safety, capable, hearing, taichi, otago, pearls, meals, services, addons,
+    direct, overhead, expenses, chi, chiEpisodes, mcaid, mcaidEpisodes, mcaidCapped, billing, chwCost, revenue, inkind,
+    hospAverted, hipAverted, nhMonths, avoided};
+}
+
+const line = (label, value, cls) =>
+  '<div class="line ' + (cls||"") + '"><span>' + label + '</span><span class="v">' + value + '</span></div>';
+
+function compute() {
+  document.querySelectorAll(".field[data-dep]").forEach(el => el.classList.toggle("off", !V[el.dataset.dep]));
+
+  const m = model();
+  const max = Math.max(m.revenue, m.expenses, 1);
+  document.getElementById("barRev").style.width = (m.revenue / max * 100) + "%";
+  document.getElementById("barExp").style.width = (m.expenses / max * 100) + "%";
+  document.getElementById("valRev").textContent = money(m.revenue);
+  document.getElementById("valExp").textContent = money(m.expenses);
+
+  const gap = document.getElementById("barGap");
+  if (m.expenses > m.revenue) {
+    gap.style.display = "block";
+    gap.style.left = (m.revenue / max * 100) + "%";
+    gap.style.width = ((m.expenses - m.revenue) / max * 100) + "%";
+  } else gap.style.display = "none";
+
+  const net = m.revenue - m.expenses;
+  const nv = document.getElementById("netVal");
+  nv.textContent = (net < 0 ? "\u2212" : "") + money(Math.abs(net));
+  nv.className = "val " + (net < 0 ? "neg" : "pos");
+  document.getElementById("netLbl").textContent = net < 0 ? "Funding gap" : "Surplus";
+  document.getElementById("netSub").textContent = m.enrolled > 0
+    ? money(Math.abs(net) / m.enrolled) + " per enrolled elder" : "\u00A0";
+
+  document.getElementById("shape").innerHTML =
+    line("Enrolled older adults", num(m.enrolled)) +
+    line("Households reached", num(m.households)) +
+    line("Volunteer visitors", num(m.volunteers)) +
+    line("Volunteers to recruit each year", num(m.recruits)) +
+    line("Care Groups", num(m.groups)) +
+    line("Coordinator FTE", num(m.coordFTE, 1)) +
+    line("Health worker FTE", num(m.chwFTE, 2)) +
+    line("Health worker episodes per year", num(m.episodes)) +
+    line("Hours per volunteer per month", num(m.hoursPerVolMonth, 1), "muted") +
+    line("Volunteer hours per year", num(Math.round(m.volHours)), "muted") +
+    '<div class="callout" style="margin-top:10px"><strong>Limiting factor: ' + m.binding +
+    '.</strong> ' + m.bindingNote + '</div>';
+
+  document.getElementById("expenses").innerHTML =
+    line("Salaries", money(m.personnel)) +
+    line("Travel", money(m.travel)) +
+    line("Volunteer appreciation gifts", money(m.gifts), m.gifts ? "" : "zero") +
+    line("Training and certification", money(m.training)) +
+    line("Volunteer visit kits", money(m.kits), m.kits ? "" : "zero") +
+    line("Screening supplies", money(m.supplies)) +
+    line("Household census", money(m.census), m.census ? "" : "zero") +
+    line("Blood pressure monitors for elders", money(m.cuffs), m.cuffs ? "" : "zero") +
+    line("Home safety materials", money(m.safety), m.safety ? "" : "zero") +
+    line("Hearing aids", money(m.hearing), m.hearing ? "" : "zero") +
+    line("Balance and strength classes", money(m.taichi), m.taichi ? "" : "zero") +
+    line("CAPABLE packages", money(m.capable), m.capable ? "" : "zero") +
+    line("Otago program", money(m.otago), m.otago ? "" : "zero") +
+    line("PEARLS or PM+", money(m.pearls), m.pearls ? "" : "zero") +
+    line("Home-delivered meals", money(m.meals), m.meals ? "" : "zero") +
+    line("Administrative overhead", money(m.overhead)) +
+    line("Total expenses", money(m.expenses), "total") +
+    line("Of which add-on elements", money(m.addons * (1 + V.indirect/100)), "muted");
+
+  document.getElementById("revenue").innerHTML =
+    line("New Mexico Medicaid billing", money(m.mcaid), m.mcaid ? "" : "zero") +
+    line("Medicare CHI billing", money(m.chi), m.chi ? "" : "zero") +
+    line("Grants", money(V.grants), V.grants ? "" : "zero") +
+    line("Aging network funds", money(V.aaa), V.aaa ? "" : "zero") +
+    line("Host and community giving", money(V.host), V.host ? "" : "zero") +
+    line("Other cash income", money(V.other), V.other ? "" : "zero") +
+    line("Total funding", money(m.revenue), "total") +
+    line("Billing as share of expenses", (m.expenses ? Math.round(m.billing / m.expenses * 100) : 0) + "%", "muted") +
+    line("Billing as share of health worker pay and travel", (m.chwCost ? Math.round(m.billing / m.chwCost * 100) : 0) + "%", "muted") +
+    (m.mcaidCapped ? '<div class="callout">The Medicaid and Medicare shares of episodes add to more than 100%. The Medicaid share has been reduced so that no episode is billed twice.</div>' : "");
+
+  document.getElementById("inkind").innerHTML =
+    "<strong>" + money(m.inkind) + "</strong> in volunteer time (" + num(Math.round(m.volHours)) +
+    " hours). Most funders count it as match, but it is not cash. The gap above still has to be closed with money.";
+
+  const staffingOnly = (m.personnel + m.travel + m.gifts + m.training + m.kits + m.supplies + m.census) * (1 + V.indirect/100);
+  document.getElementById("units").innerHTML =
+    '<div class="stat"><span>Cost per enrolled elder, all in</span><span class="v">' + money(m.enrolled ? m.expenses / m.enrolled : 0) + '</span></div>' +
+    '<div class="stat"><span>Cost per elder, staffing only</span><span class="v">' + money(m.enrolled ? staffingOnly / m.enrolled : 0) + '</span></div>' +
+    '<div class="stat"><span>Cost per household, all in</span><span class="v">' + money(m.households ? m.expenses / m.households : 0) + '</span></div>' +
+    '<div class="stat"><span>Health worker pay and travel per episode</span><span class="v">' + money(m.episodes ? m.chwCost / m.episodes : 0) + '</span></div>' +
+    '<div class="stat"><span>Cost per volunteer visit</span><span class="v">' + money(m.enrolled && V.visits ? m.expenses / (m.enrolled * V.visits * 12) : 0) + '</span></div>' +
+    '<div class="callout">Staffing only covers salaries, travel, gifts, training, kits, supplies, the census, and overhead. Use it for comparison when a partner funds meals, classes, and devices separately.</div>';
+
+  const ratio = m.expenses ? m.avoided / m.expenses : 0;
+  document.getElementById("avoided").innerHTML =
+    line("Hospitalizations averted", num(m.hospAverted, 1)) +
+    line("Hip fractures averted", num(m.hipAverted, 1)) +
+    line("Nursing facility months deferred", num(m.nhMonths, 1)) +
+    line("Value of avoided costs", money(m.avoided), "total") +
+    '<div class="stat" style="margin-top:6px"><span>Avoided cost per program dollar</span><span class="v">$' + (Math.round(ratio*100)/100).toFixed(2) + '</span></div>';
+}
+
+/* ---------- buttons ---------- */
+/* ---------- scenario name and saving ---------- */
+const nameEl = document.getElementById("scenarioName");
+const savedNote = document.getElementById("savedNote");
+if (SAVED && SAVED.name) nameEl.value = SAVED.name;
+if (SAVED) {
+  savedNote.textContent = SAVED.name
+    ? "Opened from a saved scenario: " + SAVED.name + ". Every figure is still adjustable, and Reset returns to these saved values."
+    : "Opened from a saved scenario. Every figure is still adjustable, and Reset returns to these saved values.";
+  savedNote.classList.add("show");
+  document.getElementById("resetBtn").textContent = "Reset to saved values";
+}
+
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const btn = document.getElementById("saveBtn");
+  const name = (nameEl.value || "").trim();
+  try {
+    closePops();
+    const doc = new DOMParser().parseFromString(
+      "<!DOCTYPE html>" + document.documentElement.outerHTML, "text/html");
+
+    // The form and results rebuild themselves on load, so ship the file empty.
+    doc.getElementById("inputs").innerHTML = "";
+    ["shape","expenses","revenue","units","avoided","inkind"].forEach(id => {
+      const el = doc.getElementById(id); if (el) el.innerHTML = "";
+    });
+    const note = doc.getElementById("savedNote");
+    if (note) { note.className = "savednote"; note.textContent = ""; }
+    const nm = doc.getElementById("scenarioName");
+    if (nm) nm.setAttribute("value", name);
+    const stale = doc.getElementById("savedState");
+    if (stale) stale.remove();
+
+    const s = doc.createElement("script");
+    s.id = "savedState";
+    s.textContent = "window.__SILVER_SAVED=" +
+      JSON.stringify({values: V, name: name, savedOn: new Date().toISOString().slice(0,10)}) + ";";
+    doc.head.appendChild(s);
+
+    const slug = (name || "scenario").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+    const blob = new Blob(["<!DOCTYPE html>\n" + doc.documentElement.outerHTML], {type: "text/html"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "silver-nm-calculator-" + (slug || "scenario") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+    savedNote.textContent = "Saved as " + a.download + ". Email that file to anyone. It opens in a browser with these figures already set, and they can keep adjusting.";
+    savedNote.classList.add("show");
+    btn.textContent = "Saved";
+    setTimeout(() => { btn.textContent = "Save this scenario"; }, 2200);
+  } catch (e) {
+    savedNote.textContent = "Could not save the file in this browser. Use Print or save as PDF instead, or copy the budget summary.";
+    savedNote.classList.add("show");
+  }
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  V = Object.assign({}, DEFAULTS);
+  FIELDS.forEach(s => s.items.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (f.type === "toggle") {
+      el.checked = !!f.val;
+      document.getElementById(f.id + "_t").textContent = f.val ? "On" : "Off";
+    } else {
+      el.value = f.val;
+      document.getElementById(f.id + "_r").value = f.val;
+    }
+  }));
+  compute();
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const m = model();
+  const rows = [
+    "SILVER PROJECT CALCULATOR: NEW MEXICO. BUDGET SUMMARY",
+    (nameEl.value.trim() ? "Scenario: " + nameEl.value.trim() : ""), "",
+    "PROGRAM SHAPE",
+    "Enrolled older adults: " + num(m.enrolled),
+    "Households reached: " + num(m.households),
+    "Volunteer visitors: " + num(m.volunteers) + " in " + num(m.groups) + " Care Groups",
+    "Volunteers to recruit each year: " + num(m.recruits),
+    "Hours per volunteer per month: " + num(m.hoursPerVolMonth,1),
+    "Coordinator FTE: " + num(m.coordFTE,1),
+    "Health worker FTE: " + num(m.chwFTE,2) + " covering " + num(m.episodes) + " episodes/year",
+    "Limiting factor: " + m.binding + ". " + m.bindingNote, "",
+    "EXPENSES",
+    "Salaries: " + money(m.personnel),
+    "Travel: " + money(m.travel),
+    "Volunteer appreciation gifts: " + money(m.gifts),
+    "Training and certification: " + money(m.training),
+    "Volunteer visit kits: " + money(m.kits),
+    "Screening supplies: " + money(m.supplies),
+    "Household census: " + money(m.census),
+    "Direct services to participants: " + money(m.services),
+    "Administrative overhead: " + money(m.overhead),
+    "TOTAL EXPENSES: " + money(m.expenses),
+    "Of which add-on elements: " + money(m.addons * (1 + V.indirect/100)), "",
+    "FUNDING",
+    "New Mexico Medicaid billing: " + money(m.mcaid) + " (" + num(Math.round(m.mcaidEpisodes)) + " episodes)",
+    "Medicare CHI billing: " + money(m.chi) + " (" + num(Math.round(m.chiEpisodes)) + " episodes)",
+    "Grants: " + money(V.grants),
+    "Aging network funds: " + money(V.aaa),
+    "Host and community giving: " + money(V.host),
+    "Other cash income: " + money(V.other),
+    "TOTAL FUNDING: " + money(m.revenue), "",
+    (m.revenue - m.expenses < 0 ? "FUNDING GAP: " : "SURPLUS: ") + money(Math.abs(m.revenue - m.expenses)),
+    "Volunteer time (in-kind, not cash): " + money(m.inkind), "",
+    "UNIT COSTS",
+    "Cost per enrolled elder: " + money(m.enrolled ? m.expenses/m.enrolled : 0),
+    "Cost per household: " + money(m.households ? m.expenses/m.households : 0), "",
+    "AVOIDED COSTS TO PAYERS (illustrative, categories overlap, not program income)",
+    "Hospitalizations averted: " + num(m.hospAverted,1),
+    "Hip fractures averted: " + num(m.hipAverted,1),
+    "Nursing facility months deferred: " + num(m.nhMonths,1),
+    "Value of avoided costs: " + money(m.avoided),
+    "Avoided cost per program dollar: $" + (m.expenses ? (m.avoided/m.expenses).toFixed(2) : "0.00"), "",
+    "Planning-level estimates. SILVER has not yet been run in the field. Verify local wages and current Medicaid and Medicare rates."
+  ].join("\n");
+
+  const btn = document.getElementById("copyBtn");
+  try {
+    await navigator.clipboard.writeText(rows);
+    btn.textContent = "Copied";
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = rows; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); btn.textContent = "Copied"; }
+    catch (e2) { btn.textContent = "Copy failed. Select and copy manually"; }
+    ta.remove();
+  }
+  setTimeout(() => { btn.textContent = "Copy budget summary"; }, 2200);
+});
+
+compute();
+</script>
+</html>
